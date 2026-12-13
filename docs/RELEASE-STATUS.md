@@ -1,0 +1,20 @@
+# Baseline recorded 2026-12-13
+
+The existing regular-play XL package is `empires-xl`, launched by
+`Play-Empires.cmd` through `Play Empires - XL.cmd`. The desktop Play Empires
+shortcut points to that normal launcher.
+
+All six XL characters are included and generals-only. Gracia and Yoshimoto start
+unlocked. Ujiyasu remains in a separate SW4 experiment. No planned balance
+changes are being added as part of repository setup.
+
+Recorded executable SHA256:
+`AA6FA4C7316B43CC137735691E5EFDE556A21C0531BE507EFBECA10B5970BED2`.
+
+The package has independent game data and copied saves. Git does not include
+them. Latest additional cutscene coverage passed offline checks but still needs
+live testing. The historical narrow-defeat crash is not confirmed fixed.
+
+This source snapshot records the working development state. It does not claim
+that a new clone can reproduce the release without the external local SDK,
+generated code and privately prepared donor assets.

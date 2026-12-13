@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.25)
+project(offline_xex LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
+find_package(rexglue CONFIG REQUIRED)
+add_executable(offline_xex main.cpp)
+target_link_libraries(offline_xex PRIVATE rex::runtime)
+add_custom_command(TARGET offline_xex POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:rex::runtime> $<TARGET_FILE_DIR:offline_xex>)

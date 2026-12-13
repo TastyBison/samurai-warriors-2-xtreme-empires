@@ -1,0 +1,18 @@
+Shared Empires saves, configured2026-11-30
+Normal Play-Empires.cmd (also Play Empires.lnk), XL Roster Test.cmd and Run-XlAssetProbe.ps1 use empires-rex10/xl-roster-userdata.
+Both executable TOML configs also use that absolute user-data path for direct launches. Explicit command-line overrides take precedence.
+The newer XL save dated2026-11-23 was selected. No save was overwritten/merged. The older normal save dated2026-11-18 remains at empires_user_data. Both profile trees and prior launchers/configs backed up under captures/2026-11-30/save-sharing-backup, with hashes in manifest.json.
+Other isolated test launchers remain separate. Sharing paths does not prove mod-only saved items are compatible with the normal game. Game binaries and assets unchanged.
+Validation: parsed both TOMLs, verified launcher paths, normal shortcut target and unchanged hashes for original profiles. No game launched; in-game load/save not tested.
+Updated2026-12-13: the normal Play-Empires.cmd and existing Play Empires.lnk
+now start the independent Empires XL regular-play package in empires-xl.
+It uses empires-xl/userdata. Its initial profile/save and shader caches were
+copied from empires-gracia-test/userdata; the native save matched the previous
+normal save exactly (SHA2567923c9d914fd264c8eee377fc35a967b032ecd03a310985e22b51149847440bb).
+Future release progress is independent of tests. Gracia/Yoshimoto campaign
+sidecars and weapon progression are also independent copies under runtime/mods.
+Play Empires - Previous Build.cmd retains the prior normal launch configuration
+and empires-rex10/xl-roster-userdata saves. Earlier test launchers are unchanged.
+Package manifest: empires-xl/build-manifest.json.
+Launcher rollback: captures/2026-12-13/xl-release/Play-Empires.before.cmd.
+

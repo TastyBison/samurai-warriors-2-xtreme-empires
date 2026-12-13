@@ -1,0 +1,23 @@
+FUTURE EMPIRES MAP IMPORTS
+
+ANNEXATION OF SHIKOKU — SW2 XTREME LEGENDS
+Requested: 2026-11-26.
+Reference: user's XL pause-screen screenshot, Oda Army vs Chosokabe Army.
+Wanted: this battlefield layout as a playable Empires map.
+Priority: future work after completing the XL-character-only release.
+Screenshot source: C:/Users/kille/AppData/Local/Temp/codex-clipboard-61363324-bb4e-4975-a220-cab8890b90b8.png
+
+Research needed: identify the donor stage resource ID and compare against Empires' existing stage variants. The battle title alone does not prove the entire terrain is absent from Empires.
+Import requirements to verify: terrain and textures, collision, navigation/routes, gates and objects, minimap/preview, base and spawn placement. Adapt battlefield objectives to Empires' base-control and victory rules; do not blindly transplant XL story scripts. Start with a separate Free Mode test entry before campaign territory integration. Archive/engine compatibility and stage-slot expansion remain unproven.
+Status: wishlist only; no map conversion started.
+
+BATTLE OF SHIZUGATAKE — SW2 XTREME LEGENDS
+Requested: 2026-11-26.
+Reference: user's XL pause-screen screenshot, Hashiba-Maeda vs Shibata Army.
+Wanted: this specific battlefield layout, if absent from Empires.
+Visual reference: water along the western and southern edges, branching paths and fortified enclosures, cherry-blossom trees.
+Screenshot source: C:/Users/kille/AppData/Local/Temp/codex-clipboard-e5530a88-bb22-4a83-a176-3ad3e6d19da1.png
+Presence in Empires: UNVERIFIED. User suspects absent; compare terrain resources and layouts, not only battle titles. Could share terrain with an existing differently named stage.
+Priority: future work after XL-character-only release.
+Status: wishlist candidate only; no map conversion started.
+
