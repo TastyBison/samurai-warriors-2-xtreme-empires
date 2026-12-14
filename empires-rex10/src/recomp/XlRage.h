@@ -12,7 +12,7 @@ class RageTimers {
   }
   bool Activate(uint32_t actor, uint32_t motion, uint32_t state,
                 uint32_t flags, float trigger, float frame, float step) {
-    if (!actor || motion != 112 || state != 203 || !(flags & 8) ||
+    if (!actor || ((motion != 112 || state != 203) && (motion != 114 || state != 240)) || !(flags & 8) ||
         !(step > 0 && frame <= trigger && trigger < frame + step)) return false;
     ticks_[actor] = 1800;
     return true;

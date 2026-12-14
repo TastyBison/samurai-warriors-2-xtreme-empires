@@ -1039,3 +1039,61 @@ captures/2026-12-14/musou-voice-step/packages-before. Source installer and nativ
 regression generator included; donor assets and private profiles stay local.
 EXE SHA256: aa0abeacc875e4e9446d014efae19c0a7bfc713fc25ef1952040789581cf7156.
 No game launched. Start/end speech and projectile speed await live confirmation.
+
+## 2026-12-14 - Six-character stance/audio audit; Gracia upgrade fixes
+
+Audited all140 attack records per XL motion104/105/112/113/114/115, using the
+local donor action PACs886..896. Native8812D918 gates any attack52 bit0x40;
+8812BEF0 selects40/70/90 points through attack56 bits0x10/0x20. The old adapter
+only charged Gracia/Motochika states203/204 and a separate Katsuie path. It now
+checks every valid imported action. Gracia203/204/236/237/239/240 each cost40;
+235/238 are invalid-animation placeholders and stay rejected. Kojiro/Katsuie
+204 cost70; Motochika203/204 cost70/40. Toshiie/Yoshimoto have no flagged costs.
+
+Gracia240 attack56 bit8 at frame36 uses the same XL1800-tick actor1116 buff as
+Toshiie203/frame43. Extended the private timer gate; existing donor1.6 damage,
+passive OR handling, aura and native armour hooks apply without writing absent
+XL fields into Empires actors. Timer resets and earlier Toshiie behavior retained.
+
+XL8813A24C..8813A26C special-cases Gracia shield:15 hits,600 ticks, aura26.
+Empires82129E90 lacks this body case and chooses Nobunaga20/21/22. Imported
+motion114 now uses the donor15/600 values in native fields1055/1120, with original
+XL EFB241 as private452. Original XL stance aura24 is EFB217, private451, active
+under control flags24 bit0x10000000 (XL88133090..881330B8). Source definitions
+appended to all58 effect banks, existing451 rows retained byte-for-byte and all
+other archive index entries preserved. Effect pools count453. Attached effects
+follow chest position, preserve native effect group, stop on stance exit/shield
+expiry and avoid retiring recycled nodes. No per-frame allocations after creation.
+
+The extra sound adapter was restricted to Motochika. It now scopes all six XL
+motions: Moto113..115, Gracia116(entry71/frame10),117(XX),118(XXX), Yoshimoto119.
+Every used shared bank2 SFX waveform/gain matches Empires. The one changed donor
+program58/code98 is not referenced by any of these action/projectile chains, so
+stock audio assets remain unchanged. Removed old unlimited control/projectile
+sound logs. Existing combat voices/custom voice identity preserved.
+
+Gracia Musou beams reference shared sound72/cue544; installed prototype sound,
+waveform and gain match XL. No confirmed static mismatch found for this sound.
+Matched officer-defeat line X7578/cue7420 is present and decodes to2.3386 seconds
+of non-silent PCM (RMS7700/32768). Existing runtime log selects this cue correctly.
+All62 private battle recordings decode and traverse the actual native3576 cue
+boundary, descriptor lookup and file105 sector submission in an offline fixture.
+These two reported live audio failures remain unresolved. Added capped evidence
+only: four beam spawn/queue rows and eight matched voice playback rows per launch.
+No continuous diagnostic tracing, synthetic voice or guessed audio replacement.
+
+Validation: release build;6720 donor-action cost cases;1792 native sound mappings;
+shield/symbol lifecycle and reused-node preservation; Gracia/Toshiie1800-tick buff;
+existing420 stance voice, Gracia costs/finisher,1296 three-bar effect routes and
+42 deferred Musou voice/443 timestep cases passed. Dialogue suite:2208 routes,
+6786 late-cue cases,10728 Yoshimoto mute cases;62 real native streaming routes.
+
+Installed EXE and appended effect archives to both empires-xl and the independent
+empires-xl-level20-test. Both original1,884,583,936-byte LNK prefixes SHA256 match
+238af31bf98ca6e5b8c7f62464547fbaafd7fa7b51c7f362d2da3c14d4259fea after append.
+Current LNK1917929472 bytes, SHA72fe7cc9b89506e41460948de6b361837934bc4e7c90ad32d081d584b1c93570.
+EXE SHA9c4f718ad1bce2842094fbd9341896ba53c1b4508f6eb7001070da6b10cba5b2.
+Native profiles and extra-officer sidecars hashed unchanged. Rollback EXEs/indexes
+and manifests in captures/2026-12-14/gracia-stance-audit/packages-before; restoring
+the old index leaves appended data unreferenced, or truncate LNK to recorded base.
+No game launched; shader appearance and audio audibility await the user's test.

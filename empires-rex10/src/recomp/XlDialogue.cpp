@@ -121,3 +121,18 @@ extern "C" REX_FUNC(sub_8225EBA0){
 void sw2e_xl_dialogue_voice_limit(PPCCRRegister& condition,PPCRegister& cue){
  if(sw2e::dialogue::IsPrivateVoice(cue.u32)){condition.lt=true;condition.gt=false;condition.eq=false;}
 }
+
+// At most eight rows per launch, only on a native matched-voice playback call.
+extern "C" REX_FUNC(sub_82274FA8) {
+  const uint32_t descriptor=ctx.r3.u32;
+  static uint32_t traces{};
+  if(descriptor>=409 && sw2e::dialogue::IsPrivateVoice(descriptor-409) && traces++<8) {
+    const uint32_t table=REX_LOAD_U32(0x82848f78+8);
+    const uint32_t count=table?REX_LOAD_U32(table):0;
+    const uint32_t row=table+8+descriptor*20;
+    REXLOG_WARN("SM2 XL matched voice playback: cue={} descriptor={} count={} sector={} sectors={}",
+      descriptor-409,descriptor,count,descriptor<count?REX_LOAD_U32(row+4):0,
+      descriptor<count?REX_LOAD_U32(row+8):0);
+  }
+  __imp__sub_82274FA8(ctx,base);
+}

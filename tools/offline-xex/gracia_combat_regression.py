@@ -4,7 +4,7 @@ import struct,sys
 from xl_roster_inventory import Archive,ROOT
 out=ROOT/'empires-rex10/captures/2026-12-05/gracia-combat';out.mkdir(parents=True,exist_ok=True)
 source=(ROOT/'empires-rex10/src/recomp/XlRoster.cpp').read_text(encoding='utf-8')
-wrapper=source[source.index('extern "C" REX_FUNC(sub_8211CEC8)'):source.index('extern "C" REX_FUNC(sub_82121008)')]
+wrapper=source[source.index('extern "C" REX_FUNC(sub_8211CEC8)'):source.index('extern "C" REX_FUNC(sub_82129E90)')]
 audio=(ROOT/'empires-rex10/src/recomp/XlAudio.cpp').read_text(encoding='utf-8')
 voice=audio[audio.index('void sw2e_gracia_finisher_voice_gate'):]
 x=Archive('xl');e=Archive('empires')
@@ -67,7 +67,7 @@ int main(){
  }
  // Disabled Gracia, unrelated motion and unrelated state retain native handling.
  for(unsigned mode=0;mode<3;++mode){
-  enabled=mode!=0;base[motion+28]=mode==1?112:114;wr16(base,stats+8,200);transitions=0;
+  enabled=mode!=0;base[motion+28]=mode==1?0:114;wr16(base,stats+8,200);transitions=0;
   PPCContext c{};c.r3.u32=actor;c.r4.u32=mode==2?205:203;sub_8211CEC8(c,base);
   assert(transitions==1 && rd16(base,stats+8)==200);
  }

@@ -9,7 +9,7 @@
 #include <vector>
 
 namespace {
-thread_local bool motochika_sound{};
+thread_local bool xl_sound{};
 thread_local bool sound_probe{};
 thread_local uint32_t voice_program{}, voice_owner{};
 struct VoiceActor { uint32_t actor{}, program{}; };
@@ -76,15 +76,19 @@ const AudioBank& Bank() {
 }
 
 bool Enabled() { return sw2e::xl::Extended() && Bank().programs; }
-bool IsMotochika(uint32_t actor, uint8_t* base) {
+bool IsXlSoundActor(uint32_t actor, uint8_t* base) {
   if (!Enabled() || !actor) return false;
   const uint32_t state = REX_LOAD_U32(actor+980);
-  return state && REX_LOAD_U8(state+28) == 113;
+  if(!state)return false;
+  const uint32_t motion=REX_LOAD_U8(state+28);
+  return motion==104 || motion==105 || motion==112 || motion==113 ||
+    (motion==114 && sw2e::officers::GraciaEnabled()) ||
+    (motion==115 && sw2e::officers::YoshimotoEnabled());
 }
 struct SoundScope {
   bool previous;
-  explicit SoundScope(bool active) : previous(motochika_sound) { motochika_sound = active; }
-  ~SoundScope() { motochika_sound = previous; }
+  explicit SoundScope(bool active) : previous(xl_sound) { xl_sound = active; }
+  ~SoundScope() { xl_sound = previous; }
 };
 }
 
@@ -278,10 +282,9 @@ extern "C" REX_FUNC(sub_8225E2F8) {
 
 extern "C" REX_FUNC(sub_82118E50) {
   const uint32_t code = ctx.r4.u32;
-  if (Enabled() && motochika_sound && code >= 113 && code < 120) {
+  if (Enabled() && xl_sound && code >= 113 && code < 120) {
     // XL88129A9C admits113..119 to bank2; native82118E6C stops at113.
     REX_STORE_U32(ctx.r3.u32, code+472);
-    if (!sound_probe) REXLOG_WARN("SM2 XL audio translated: code={} cue={}",code,code+472);
     ctx.r3.u64 = 0;
     return;
   }
@@ -289,29 +292,23 @@ extern "C" REX_FUNC(sub_82118E50) {
 }
 
 extern "C" REX_FUNC(sub_8211C540) {
-  SoundScope scope(IsMotochika(ctx.r3.u32, base));
-  if (motochika_sound) {
-    static uint32_t previous = UINT32_MAX;
-    const uint32_t actor = ctx.r3.u32, control = REX_LOAD_U32(actor+1248);
-    if (control && REX_LOAD_U16(control) != previous) {
-      previous = REX_LOAD_U16(control);
-      REXLOG_WARN("SM2 XL audio control: state={} sound={}/{} frames={}/{} frame={} step={}",previous,
-                  REX_LOAD_U8(control+12),REX_LOAD_U8(control+14),REX_LOAD_U8(control+13),REX_LOAD_U8(control+15),
-                  std::bit_cast<float>(REX_LOAD_U32(actor+1260)),ctx.f1.f64);
-    }
-  }
+  SoundScope scope(IsXlSoundActor(ctx.r3.u32, base));
   __imp__sub_8211C540(ctx, base); // Animation/control sound timing.
 }
 extern "C" REX_FUNC(sub_8211C228) {
-  SoundScope scope(IsMotochika(ctx.r3.u32, base));
+  SoundScope scope(IsXlSoundActor(ctx.r3.u32, base));
   __imp__sub_8211C228(ctx, base); // Contact sound timing.
 }
 extern "C" REX_FUNC(sub_82131928) {
   const uint32_t bullet = ctx.r3.u32;
-  SoundScope scope(bullet && IsMotochika(REX_LOAD_U32(bullet+136), base));
-  if (motochika_sound && ctx.r4.u32)
-    REXLOG_WARN("SM2 XL audio projectile: id={} sound={}",REX_LOAD_U8(ctx.r4.u32+52),REX_LOAD_U8(ctx.r4.u32+26));
+  SoundScope scope(bullet && IsXlSoundActor(REX_LOAD_U32(bullet+136), base));
+  const bool beam=xl_sound && ctx.r4.u32 && REX_LOAD_U8(ctx.r4.u32+26)==72;
+  const uint32_t owner=beam?REX_LOAD_U32(bullet+136):0;
   __imp__sub_82131928(ctx, base); // Projectile sound, including R1+X's code113.
+  static uint32_t traces{};
+  if(beam && traces++<4)
+    REXLOG_WARN("SM2 XL beam sound: owner={:#x} cue=544 emitter={}",owner,ctx.r3.u32);
+
 }
 
 #include "recomp/StrategyDialogue.inc"

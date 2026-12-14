@@ -61,6 +61,7 @@ namespace sw2e::hooks {bool GuestRangeIsCommitted(uint8_t*,uint32_t a,size_t n,b
 struct Memory{uint8_t*virtual_membase(){return bytes.data();}uint32_t SystemHeapAlloc(uint32_t n){assert(n<131072);return 0x200000;}}fixture_memory;
 #define REX_KERNEL_MEMORY() (&fixture_memory)
 bool VoiceEnabled(){return active;}
+void __imp__sub_82274FA8(PPCContext&,uint8_t*){}
 void __imp__sub_8225EAC0(PPCContext&ctx,uint8_t*base){ctx.r3.u64=REX_LOAD_U32(ctx.r3.u32+272);}
 void __imp__sub_8225E2F8(PPCContext&,uint8_t*){++calls;}
 void __imp__sub_8225EBA0(PPCContext&ctx,uint8_t*){++calls;ctx.r3.u64=0xdead;}

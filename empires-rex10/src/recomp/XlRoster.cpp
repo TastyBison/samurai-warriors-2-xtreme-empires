@@ -143,6 +143,7 @@ void DetonateOrbs(PPCContext& ctx, uint8_t* base, uint32_t actor,
 
 extern "C" REX_FUNC(sub_82154E20) {
   sw2e::xl::StopChest(ctx, base, ctx.r3.u32);
+  sw2e::xl::StopGraciaEffects(ctx, base, ctx.r3.u32);
   explosion_ticks.erase(ctx.r3.u32);
   sw2e::xl::StopRageEffect(ctx, base, ctx.r3.u32);
   rage_ticks.Reset(ctx.r3.u32);
@@ -157,6 +158,7 @@ extern "C" REX_FUNC(sub_82154E20) {
 
 extern "C" REX_FUNC(sub_82155300) {
   sw2e::xl::StopChest(ctx, base, ctx.r3.u32);
+  sw2e::xl::StopGraciaEffects(ctx, base, ctx.r3.u32);
   explosion_ticks.erase(ctx.r3.u32);
   sw2e::xl::StopRageEffect(ctx, base, ctx.r3.u32);
   rage_ticks.Reset(ctx.r3.u32);
@@ -175,8 +177,11 @@ extern "C" REX_FUNC(sub_8211CEC8) {
     const uint32_t motion_state = REX_LOAD_U32(actor + 980);
     const uint32_t state = ctx.r4.u32 & 65535;
     const uint32_t motion = motion_state ? REX_LOAD_U8(motion_state + 28) : 255;
-    const bool gracia = motion == 114 && sw2e::officers::GraciaEnabled();
-    if (motion_state && (motion == 113 || gracia) && (state == 203 || state == 204)) {
+    const bool imported = motion==104 || motion==105 || motion==112 || motion==113 ||
+      (motion==114 && sw2e::officers::GraciaEnabled()) ||
+      (motion==115 && sw2e::officers::YoshimotoEnabled());
+    // XL gates every flagged action, including Gracia235..240 follow-ups.
+    if (motion_state && imported) {
       const uint32_t header = REX_LOAD_U32(motion_state + 4);
       const uint32_t controls = REX_LOAD_U32(motion_state + 8);
       if (!header || !controls || state >= REX_LOAD_U32(header + 8)) return;
@@ -200,25 +205,20 @@ extern "C" REX_FUNC(sub_8211CEC8) {
       return;
     }
   }
-  if (!REXCVAR_GET(sw2e_xl_roster) || !REXCVAR_GET(sw2e_xl_projectiles) ||
-      (ctx.r4.u32 & 65535) != 204 || !IsKatsuie(actor, base)) {
-    __imp__sub_8211CEC8(ctx, base);
-    return;
-  }
-  // XL 8812D9D8..8812DA70 rejects this state below its 70-point
-  // Musou cost. Native Empires' setter has no corresponding flag handler.
-  // Empires 821575C8..821575F4 identifies the native Musou storage.
-  const int32_t index = int16_t(REX_LOAD_U16(actor + 1092));
-  if (index < 0) return;
-  const uint32_t musou = 0x825AD190 + uint32_t(index) * 192;
-  if (int16_t(REX_LOAD_U16(musou + 8)) < 70) return;
   __imp__sub_8211CEC8(ctx, base);
-  const uint32_t control = REX_LOAD_U32(actor + 1248);
-  if (control && REX_LOAD_U16(control) == 204) {
-    const int32_t current = int16_t(REX_LOAD_U16(musou + 8));
-    const int32_t maximum = int16_t(REX_LOAD_U16(musou + 6));
-    REX_STORE_U16(musou + 8, std::clamp(current - 70, 0, std::max(0, maximum)));
+}
+
+extern "C" REX_FUNC(sub_82129E90) {
+  const uint32_t actor=ctx.r3.u32;
+  const uint32_t state=actor?REX_LOAD_U32(actor+980):0;
+  if(RageEnabled() && sw2e::officers::GraciaEnabled() && state &&
+     REX_LOAD_U8(state+28)==114) {
+    // XL8813A24C: Gracia always gets15 hits/600 ticks. Empires' helper
+    // lacks this body branch and selects Nobunaga's tiered shield instead.
+    REX_STORE_U8(actor+1055,15);REX_STORE_U16(actor+1120,600);
+    sw2e::xl::StartGraciaShield(ctx,base,actor);return;
   }
+  __imp__sub_82129E90(ctx,base);
 }
 
 extern "C" REX_FUNC(sub_82121008) {
@@ -237,7 +237,7 @@ extern "C" REX_FUNC(sub_82121008) {
           REX_LOAD_U16(attack + 2), REX_LOAD_U32(attack + 44),
           float(REX_LOAD_U8(attack + 5)), frame, step)) {
       sw2e::xl::StartRageEffect(ctx, base, actor);
-      REXLOG_WARN("SM2 XL: Toshiie rage activated (1800 ticks), actor={:#x}", actor);
+      REXLOG_WARN("SM2 XL: damage buff activated (1800 ticks), actor={:#x}", actor);
     }
   }
   if (!imported || !attack || !(step > 0)) return;
@@ -315,6 +315,13 @@ extern "C" REX_FUNC(sub_82120CC8) {
                   REX_LOAD_U8(ctx.r5.u32 + 68));
     }
   }
+  const uint32_t actor=ctx.r3.u32, control=REX_LOAD_U32(actor+1248);
+  const uint32_t state=control?REX_LOAD_U16(control):65535;
+  static uint32_t beam_traces{};
+  if((state==161 || state==165 || state==173) && ctx.r5.u32 &&
+     REX_LOAD_U8(ctx.r5.u32+26)==72 && beam_traces++<4)
+    REXLOG_WARN("SM2 XL beam spawn: state={} sound=72 native_silent={}",
+      state,(REX_LOAD_U32(actor+1132)&0x01000000)!=0);
   __imp__sub_82120CC8(ctx, base);
 }
 
@@ -334,6 +341,7 @@ extern "C" REX_FUNC(sub_821226B0) {
     if (it->second) --it->second;
     if (!it->second) {
       sw2e::xl::StopChest(ctx, base, ctx.r3.u32);
+  sw2e::xl::StopGraciaEffects(ctx, base, ctx.r3.u32);
       explosion_ticks.erase(it);
     }
   }
@@ -358,7 +366,9 @@ extern "C" REX_FUNC(sub_821226B0) {
       }
     }
   }
+  const uint32_t actor=ctx.r3.u32;
   __imp__sub_821226B0(ctx, base);
+  sw2e::xl::UpdateGraciaEffects(ctx,base,actor);
 }
 
 // XL8814252C..88142544 keeps projectiles moving when their owner's time

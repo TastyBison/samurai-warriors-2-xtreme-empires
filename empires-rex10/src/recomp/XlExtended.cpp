@@ -344,6 +344,60 @@ void StopChest(PPCContext& ctx, uint8_t* base, uint32_t actor) {
 void StartChest(PPCContext& ctx, uint8_t* base, uint32_t actor) {
   StartAttachedBuff(ctx, base, actor, chest_effects, 396);
 }
+struct GraciaEffect { uint32_t node{}, position{}, id{}; };
+std::unordered_map<uint32_t,GraciaEffect> gracia_symbols,gracia_shields;
+static void StopGraciaNode(PPCContext& ctx,uint8_t* base,uint32_t actor,
+                           std::unordered_map<uint32_t,GraciaEffect>& effects) {
+  const auto it=effects.find(actor);if(it==effects.end())return;
+  const auto node=it->second;const auto saved=ctx;
+  if(node.node && REX_LOAD_U32(node.node+36)==node.id &&
+     REX_LOAD_U32(node.node+240)==node.position) {
+    const uint32_t group=REX_LOAD_U32(0x82579AE0);
+    REX_STORE_U32(0x82579AE0,0);
+    ctx.r3.u64=node.node;sub_821B7238(ctx,base);
+    REX_STORE_U32(0x82579AE0,group);
+  }
+  ctx=saved;effects.erase(it);
+}
+static void StartGraciaNode(PPCContext& ctx,uint8_t* base,uint32_t actor,
+                            std::unordered_map<uint32_t,GraciaEffect>& effects,
+                            uint32_t id,uint32_t flags) {
+  if(!Extended() || !sw2e::officers::GraciaEnabled())return;
+  if(effects.contains(actor))return;
+  const auto saved=ctx;ctx.r3.u64=actor;ctx.r4.u64=0;
+  sub_82154AB8(ctx,base);const uint32_t position=ctx.r3.u32+48;
+  const uint32_t group=REX_LOAD_U32(0x82579AE0);
+  REX_STORE_U32(0x82579AE0,0);
+  ctx=saved;ctx.r3.u64=id;ctx.r4.u64=position;ctx.r5.u64=0;ctx.r6.u64=flags;
+  sub_821B83E8(ctx,base);
+  if(ctx.r3.u32)effects[actor]={ctx.r3.u32,position,id};
+  REX_STORE_U32(0x82579AE0,group);ctx=saved;
+}
+void StopGraciaEffects(PPCContext& ctx,uint8_t* base,uint32_t actor) {
+  StopGraciaNode(ctx,base,actor,gracia_symbols);
+  StopGraciaNode(ctx,base,actor,gracia_shields);
+}
+void StartGraciaShield(PPCContext& ctx,uint8_t* base,uint32_t actor) {
+  StopGraciaNode(ctx,base,actor,gracia_shields);
+  // XL aura26 -> EFB241, native88195430 flags265, chest position.
+  StartGraciaNode(ctx,base,actor,gracia_shields,452,265);
+}
+void UpdateGraciaEffects(PPCContext& ctx,uint8_t* base,uint32_t actor) {
+  const uint32_t motion=actor?REX_LOAD_U32(actor+980):0;
+  const uint32_t control=actor?REX_LOAD_U32(actor+1248):0;
+  if(!Extended() || !sw2e::officers::GraciaEnabled() || !motion ||
+     REX_LOAD_U8(motion+28)!=114 || !control) {
+    StopGraciaEffects(ctx,base,actor);return;
+  }
+  // XL88133090..881330B8 aura24: control flags24 bit28. Entry71
+  // carries the donor sound116 at frame10; it uses the normal sound scheduler.
+  if(REX_LOAD_U32(control+24)&0x10000000)
+    StartGraciaNode(ctx,base,actor,gracia_symbols,451,1);
+  else StopGraciaNode(ctx,base,actor,gracia_symbols);
+  if(!REX_LOAD_U16(actor+1120) || !REX_LOAD_U8(actor+1055))
+    StopGraciaNode(ctx,base,actor,gracia_shields);
+}
+
 void StopRageEffect(PPCContext& ctx, uint8_t* base, uint32_t actor) {
   StopAttachedBuff(ctx, base, actor, rage_effects, 416);
 }
@@ -554,6 +608,8 @@ extern "C" REX_FUNC(sub_821B3D40) {
 extern "C" REX_FUNC(sub_821B3500) {
   sw2e::xl::chest_effects.clear();
   sw2e::xl::rage_effects.clear();
+  sw2e::xl::gracia_symbols.clear();
+  sw2e::xl::gracia_shields.clear();
   __imp__sub_821B3500(ctx, base);
   if (sw2e::xl::Extended()) {
     const uint32_t pointers = sw2e::xl::Assets().pools[static_cast<uint32_t>(sw2e::xl::Pool::effect)];
