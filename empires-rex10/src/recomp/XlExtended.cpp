@@ -11,6 +11,7 @@
 #include <rex/system/xmemory.h>
 #include <array>
 #include <cstring>
+#include <bit>
 #include <fstream>
 #include <vector>
 #include <unordered_map>
@@ -346,6 +347,8 @@ void StartChest(PPCContext& ctx, uint8_t* base, uint32_t actor) {
 }
 struct GraciaEffect { uint32_t node{}, position{}, id{}; };
 std::unordered_map<uint32_t,GraciaEffect> gracia_symbols,gracia_shields;
+// Guest angle vectors remain valid until the effect pool retires all nodes.
+std::unordered_map<uint32_t,uint32_t> gracia_symbol_angles;
 static void StopGraciaNode(PPCContext& ctx,uint8_t* base,uint32_t actor,
                            std::unordered_map<uint32_t,GraciaEffect>& effects) {
   const auto it=effects.find(actor);if(it==effects.end())return;
@@ -368,8 +371,17 @@ static void StartGraciaNode(PPCContext& ctx,uint8_t* base,uint32_t actor,
   sub_82154AB8(ctx,base);const uint32_t position=ctx.r3.u32+48;
   const uint32_t group=REX_LOAD_U32(0x82579AE0);
   REX_STORE_U32(0x82579AE0,0);
-  ctx=saved;ctx.r3.u64=id;ctx.r4.u64=position;ctx.r5.u64=0;ctx.r6.u64=flags;
-  sub_821B83E8(ctx,base);
+  uint32_t angles=0;
+  if(id==451) {
+    auto& storage=gracia_symbol_angles[actor];
+    if(!storage)storage=REX_KERNEL_MEMORY()->SystemHeapAlloc(16);
+    angles=storage;
+    if(!angles){REX_STORE_U32(0x82579AE0,group);ctx=saved;return;}
+    std::memset(base+angles,0,16);
+  }
+  ctx=saved;ctx.r3.u64=id;ctx.r4.u64=position;ctx.r5.u64=angles;ctx.r6.u64=flags;
+  // XL88188860 corresponds to the angle-vector constructor821B82C8.
+  if(angles)sub_821B82C8(ctx,base);else sub_821B83E8(ctx,base);
   if(ctx.r3.u32)effects[actor]={ctx.r3.u32,position,id};
   REX_STORE_U32(0x82579AE0,group);ctx=saved;
 }
@@ -391,8 +403,20 @@ void UpdateGraciaEffects(PPCContext& ctx,uint8_t* base,uint32_t actor) {
   }
   // XL88133090..881330B8 aura24: control flags24 bit28. Entry71
   // carries the donor sound116 at frame10; it uses the normal sound scheduler.
-  if(REX_LOAD_U32(control+24)&0x10000000)
+  if(REX_LOAD_U32(control+24)&0x10000000) {
+    const bool existing=gracia_symbols.contains(actor);
     StartGraciaNode(ctx,base,actor,gracia_symbols,451,1);
+    // XL881959E8 increments aura+148 (angle vector Y) by this exact
+    // donor float each update. Preserve phase across stance follow-up actions.
+    if(existing && gracia_symbols.contains(actor)) {
+      const auto it=gracia_symbol_angles.find(actor);
+      if(it!=gracia_symbol_angles.end() && it->second) {
+        const uint32_t yaw=it->second+4;
+        const float angle=std::bit_cast<float>(REX_LOAD_U32(yaw));
+        REX_STORE_U32(yaw,std::bit_cast<uint32_t>(angle+0.06981316953897476f));
+      }
+    }
+  }
   else StopGraciaNode(ctx,base,actor,gracia_symbols);
   if(!REX_LOAD_U16(actor+1120) || !REX_LOAD_U8(actor+1055))
     StopGraciaNode(ctx,base,actor,gracia_shields);
@@ -611,6 +635,9 @@ extern "C" REX_FUNC(sub_821B3500) {
   sw2e::xl::gracia_symbols.clear();
   sw2e::xl::gracia_shields.clear();
   __imp__sub_821B3500(ctx, base);
+  for(const auto& [actor,angles]:sw2e::xl::gracia_symbol_angles)
+    if(angles)REX_KERNEL_MEMORY()->SystemHeapFree(angles);
+  sw2e::xl::gracia_symbol_angles.clear();
   if (sw2e::xl::Extended()) {
     const uint32_t pointers = sw2e::xl::Assets().pools[static_cast<uint32_t>(sw2e::xl::Pool::effect)];
     for (uint32_t id = 395; id < sw2e::xl::EffectCount(); ++id) REX_STORE_U32(pointers + id * 4, 0);

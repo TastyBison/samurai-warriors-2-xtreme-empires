@@ -118,6 +118,7 @@ extern "C" REX_FUNC(sub_8225EBA0){
  }
  __imp__sub_8225EBA0(ctx,base);
 }
+// Native preload82275B6C and playback82275AEC independently check3576.
 void sw2e_xl_dialogue_voice_limit(PPCCRRegister& condition,PPCRegister& cue){
  if(sw2e::dialogue::IsPrivateVoice(cue.u32)){condition.lt=true;condition.gt=false;condition.eq=false;}
 }

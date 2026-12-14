@@ -6,6 +6,7 @@ from prepare_xl_voices import parse
 OUT=ROOT/'empires-rex10/captures/2026-12-14/gracia-stance-audit'
 OUT.mkdir(parents=True,exist_ok=True)
 x=Archive('xl');e=Archive('empires');bullet=x.get(454)
+assert struct.unpack_from('>f',x.rdata,0x8800c9f4-x.rbase)[0]==0.06981316953897476
 characters=[('Toshiie',112,886),('Motochika',113,888),('Gracia',114,890),('Yoshimoto',115,892),('Kojiro',104,894),('Katsuie',105,896)]
 rows=[];audit=[]
 for name,motion,entry in characters:
@@ -53,6 +54,8 @@ void __imp__sub_8211CEC8(PPCContext&,uint8_t*){++transitions;}
 void __imp__sub_82129E90(PPCContext&,uint8_t*){++native_shields;}
 void sub_82154AB8(PPCContext&c,uint8_t*){c.r3.u64=0x80000;}
 void sub_821B83E8(PPCContext&c,uint8_t*base){auto node=0x90000+(created++)*512;put32(base,node+36,c.r3.u32);put32(base,node+240,c.r4.u32);c.r3.u64=node;}
+unsigned angle_constructors{};
+void sub_821B82C8(PPCContext&c,uint8_t*b){++angle_constructors;auto angles=c.r5.u32;assert(angles);sub_821B83E8(c,b);put32(b,c.r3.u32+244,angles);}
 void sub_821B7238(PPCContext&,uint8_t*){++retired;}
 '''
 source=(ROOT/'empires-rex10/src/recomp/XlRoster.cpp').read_text(encoding='utf-8');cost=source[source.index('extern "C" REX_FUNC(sub_8211CEC8)'):source.index('extern "C" REX_FUNC(sub_82121008)')]
@@ -83,11 +86,16 @@ for(unsigned motion:{0u,104u,105u,112u,113u,114u,115u})for(unsigned code=0;code<
 }
 base[state+28]=114;PPCContext c{};c.r3.u64=actor;sub_82129E90(c,base);assert(native_shields==0&&get16(base,actor+1120)==600&&base[actor+1055]==15);assert(created==1);
 put32(base,actor+1248,controls+72*32);put32(base,controls+72*32+24,0x1048000e);sw2e::xl::UpdateGraciaEffects(c,base,actor);assert(created==2);
-for(unsigned i=0;i<100;++i)sw2e::xl::UpdateGraciaEffects(c,base,actor);assert(created==2&&retired==0);
+auto angles=sw2e::xl::gracia_symbol_angles.at(actor);assert(angle_constructors==1&&get32(base,angles+4)==0);
+float expected_angle=0;
+for(unsigned i=0;i<100;++i){expected_angle+=0.06981316953897476f;sw2e::xl::UpdateGraciaEffects(c,base,actor);assert(std::bit_cast<float>(get32(base,angles+4))==expected_angle);}
+assert(created==2&&retired==0&&angle_constructors==1);
+assert(get32(base,sw2e::xl::gracia_symbols.at(actor).node+244)==angles);
 put32(base,controls+72*32+24,0);sw2e::xl::UpdateGraciaEffects(c,base,actor);assert(retired==1);
 put16(base,actor+1120,0);sw2e::xl::UpdateGraciaEffects(c,base,actor);assert(retired==2);
 // Retire only our own effect: a recycled node must remain alive.
 put32(base,controls+72*32+24,0x10000000);sw2e::xl::UpdateGraciaEffects(c,base,actor);
+assert(sw2e::xl::gracia_symbol_angles.at(actor)==angles&&get32(base,angles+4)==0);
 auto reused=sw2e::xl::gracia_symbols.at(actor).node;put32(base,reused+36,99);auto before=retired;
 put32(base,controls+72*32+24,0);sw2e::xl::UpdateGraciaEffects(c,base,actor);assert(retired==before);
 base[state+28]=112;c.r3.u64=actor;sub_82129E90(c,base);assert(native_shields==1);
@@ -96,7 +104,7 @@ sw2e::xl::RageTimers timers;
 assert(!timers.Activate(actor,114,239,8,36,36,1));assert(!timers.Activate(actor,114,240,8,36,35,1));assert(timers.Activate(actor,114,240,8,36,36,1));
 for(unsigned i=0;i<1799;++i){assert(timers.Active(actor));assert(!timers.Tick(actor));}assert(timers.Tick(actor)&&!timers.Active(actor));
 assert(timers.Activate(actor,112,203,0x28,43,43,1));timers.Reset(actor);assert(!timers.Active(actor));
-std::cout<<"PASS: "<<costs<<" donor-action cost cases, "<<sounds<<" native sound mappings; donor shield15/600, symbols lifecycle/reuse, Gracia/Toshiie damage-buff timing.\n";
+std::cout<<"PASS: "<<costs<<" donor-action cost cases, "<<sounds<<" native sound mappings; donor shield15/600, symbols100 donor-angle updates/restart/storage reuse, Gracia/Toshiie damage-buff timing.\n";
 }
 '''
 (OUT/'xl-stance-regression.cpp').write_text(fixture)

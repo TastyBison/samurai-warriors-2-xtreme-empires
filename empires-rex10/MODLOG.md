@@ -1124,3 +1124,40 @@ empires-xl-level20-test, EXE SHA256:
 afeedb38c050f59c2512dfc9baf57027c2b92bc0eee207efc8ac2d241acf3ca5.
 All user profiles/extra-officer sidecars hashed unchanged. Rollback EXEs and
 manifests: captures/2026-12-14/xl-effect-time/packages-before. No game launched.
+
+
+## 2026-12-14: Gracia clockwise stance symbols and private dialogue playback
+
+User reported static green stance symbols and continuing silent officer-defeat
+recording; expand audio check to all imported battle-message recordings.
+
+XL aura24 dispatch88196130 ->88196120 ->88195920 creates EFB217 with a guest
+angle vector at aura+144 and a copied chest position at+112. Its updater881959E8
+adds the exact float at8800C9F4 (0.06981316953897476 radians,4 degrees) to angle Y
+at+148 each tick. The adapter previously created a fixed effect with no angles.
+Private EFB451 now uses matching native angle constructor821B82C8, retaining its
+angle-vector pointer at node+244. Restore donor positive-Y clockwise rotation,
+preserve phase across stance follow-ups and zero it on re-entry. One16-byte guest
+vector per actor is reused; release after the native effect pool reset, never
+while a retiring node may still reference it. Shield behavior remains unchanged.
+
+Fresh Level20 log23:00:36 and23:01:36 showed Gracia cue7420 selected and loaded via
+descriptor7829 with correct sector172097/16. Previous test only proved preload
+82275B30. The subsequent PLAYBACK function82275AB0 independently rejects cues>=3576
+at82275AEC. Added the same private-only limit exemption already used at82275B6C.
+No voice file/header changes were needed. This fixes the common gate for all62
+imported battle-message recordings, not attack-bank voices or intentionally
+silent authored subtitles.
+
+Extended native regression now executes preload, playback and822758B8 through
+stream-start8234C6A8. All62 private cues reproduce zero starts with the old gate,
+then one correct descriptor/buffer start with the fix. Busy channel, invalid cues
+and native paths preserved. Stance suite passes6720 action-cost and1792 sound
+mapping cases plus100 exact donor-angle ticks, phase/re-entry/storage reuse.
+Dialogue suite passes2208 routes,6786 late cues,10728 Yoshimoto mute cases;62
+recordings decode. Release build passed. Live audibility/appearance pending.
+
+Installed both normal empires-xl and independent empires-xl-level20-test:
+EXE SHA256 b6e79c4656c666a7d31d074efc361473cf13e2af68d683da159addb255e927cb.
+Profiles and extra-officer sidecars hashed unchanged. Rollback files/manifests:
+captures/2026-12-14/gracia-orbit-voice/packages-before. No game launched.

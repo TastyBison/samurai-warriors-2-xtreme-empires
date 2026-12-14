@@ -2380,6 +2380,12 @@ address = 0x82275B6C
 name = "sw2e_xl_dialogue_voice_limit"
 registers = ["cr6", "r31"]
 
+# Announcement playback has a separate cue check after the preload completes.
+[[entrypoint.midasm_hook]]
+address = 0x82275AEC
+name = "sw2e_xl_dialogue_voice_limit"
+registers = ["cr6", "r31"]
+
 # BEGIN XL TERRITORY HOOKS
 [[entrypoint.midasm_hook]]
 address = 0x82224BD4
