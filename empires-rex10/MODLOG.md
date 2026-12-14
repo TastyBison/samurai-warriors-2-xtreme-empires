@@ -976,3 +976,33 @@ save and6 character sidecars hashed unchanged; backup at captures/2026-12-14/
 custom-xl/release-before. EXE SHA256:
 b4abf930eb022dc5061c5a0e3b79693bc1e7e21b5835305c53d95af535459a93.
 No game launched; live editor/combat confirmation remains pending.
+
+## 2026-12-14 - Separate level20 XL combat test
+
+Created empires-xl-level20-test from the latest normal XL build, with independent
+runtime, game data, progression and saves;81 source files/3,488,841,001 bytes
+copied and hash-verified. Launcher: Play Empires - XL Level 20 Test.cmd.
+No normal launcher, runtime or source save modified; no game launched.
+
+All six XL characters unlocked at level20 with full officer-skill ranks and
+attack growth. Native profiles: Kojiro officer92/unit104;Katsuie93/105;
+Motochika157/169;Toshiie209/221. 95000 EXP is the native level20 threshold.
+Stock availability uses profile root+6+(officer/8), bit(officer%8), as read by
+821A00B0. Profile72 and all3 mutable84 campaign records patched with a strict
+byte allowlist;869 native-save bytes changed. Weapon attributes preserved.
+
+Gracia416/595 and Yoshimoto417/596 have trained private defaults plus sidecars
+matching all3 patched native snapshots; existing campaign identity/location
+fields retained where a matching source record exists. Snapshot hashes are
+re-keyed after modifying the native prefix. All24 private weapon tiers enabled
+without replacing their attributes. Original native save backed up in the test.
+
+Independent read-back verified unlocks, XP, skills, levels, sidecar prefixes and
+paths. Normal save SHA256 unchanged:
+8dff8d43047c915d23a793000cc1142f0a8ac4664ffad5351e2f0a12c6bde21b.
+Test save SHA256:
+012dc89a75b6c5e2acb965b947052aa4a0faeab6ba032d9246378dcdbea33955.
+Executable is the current XL/custom-moveset build, SHA256:
+b4abf930eb022dc5061c5a0e3b79693bc1e7e21b5835305c53d95af535459a93.
+Use Free Mode; charge the gauge fully for three-bar effects. True Musou retains
+the normal low-life condition. Live gameplay confirmation remains pending.
