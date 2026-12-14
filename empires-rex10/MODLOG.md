@@ -1097,3 +1097,30 @@ Native profiles and extra-officer sidecars hashed unchanged. Rollback EXEs/index
 and manifests in captures/2026-12-14/gracia-stance-audit/packages-before; restoring
 the old index leaves appended data unreferenced, or truncate LNK to recorded base.
 No game launched; shader appearance and audio audibility await the user's test.
+
+
+## 2026-12-14: shared XL effect owner timing
+
+User clarified that the slow visuals are the white three-bar Musou explosions,
+not Gracia projectile motion. The private recipe adapter omitted native owner
+flags. Native Empires821B066C/821B0898 and XL88180DC0/88180E78 derive0x200 from
+the owner predicate, bypass the spatial gate for that owner and OR the flag into
+all primary/secondary/burst effects. Restored this behavior for all40 private
+recipes across all6 XL motions, including the family17 batch root. Body60 proxy
+uses its parent at+1372 as native; owner predicate82157148 reads actor+1092 and
+battle stat flag0x200. Restore original arguments before batching after spatial
+gate calls, which may clobber r7/r8.
+
+Actual native effect policies821B2910 and88183370 treat effect flag0x200 as
+unscaled. Offline native-path fixture reproduces0.125 inherited/current Musou
+factor without the flag and1.0 with it. This is a semantic correction shared by
+all imported unique effects; live visual confirmation remains pending. Skills,
+Demon effects, projectile motion and audio untouched by this change.
+
+Validation: release build;960 production cases (6 motions x40 recipes x2 owner
+states x2 spatial gates), real owner predicate/proxy and both native time policy
+routines; existing1296 Musou routing cases passed. Installed both empires-xl and
+empires-xl-level20-test, EXE SHA256:
+afeedb38c050f59c2512dfc9baf57027c2b92bc0eee207efc8ac2d241acf3ca5.
+All user profiles/extra-officer sidecars hashed unchanged. Rollback EXEs and
+manifests: captures/2026-12-14/xl-effect-time/packages-before. No game launched.

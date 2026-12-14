@@ -3,7 +3,7 @@ import struct
 from xl_roster_inventory import ROOT,Archive
 out=ROOT/'empires-rex10/captures/2026-12-06/xl-musou';out.mkdir(parents=True,exist_ok=True)
 src=(ROOT/'empires-rex10/src/recomp/XlEffects.cpp').read_text()
-logic=src[src.index('bool ImportedMusouActor'):src.index('uint32_t CreateOrbInstance')]
+logic=src[src.index('bool ImportedMusouActor'):src.index('// Native821B066C')]
 wrappers=src[src.index('extern "C" REX_FUNC(sub_82119728)'):src.index('void sw2e::xl::TraceProjectileContext')]
 blob=(ROOT/'empires-gracia-test/runtime/mods/xl-roster/effect-recipes.bin').read_bytes()
 pairs=[struct.unpack_from('>HH',blob,8+i*36) for i in range(struct.unpack_from('>I',blob,4)[0])]

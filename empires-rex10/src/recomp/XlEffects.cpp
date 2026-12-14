@@ -135,13 +135,29 @@ uint32_t MusouStartupEffect(uint32_t native) {
   return native;
 }
 
-uint32_t CreateOrbInstance(PPCContext& ctx, uint8_t* base, const Recipe& recipe) {
+// Native821B066C/821B0898 and XL88180DC0/88180E78 add this
+// owner-derived bit to every recipe output. Effect time policy821B2968
+// treats0x200 as exempt from Musou's fractional slowdown.
+uint32_t EffectOwnerFlags(PPCContext& ctx,uint8_t* base,uint32_t actor) {
+  if(!actor)return 0;
+  const auto saved=ctx;
+  ctx.r3.u64=actor;sub_82157148(ctx,base);
+  uint32_t result=ctx.r3.u32;
+  // Preserve the native body60 proxy's owning-actor lookup.
+  if(REX_LOAD_U32(actor+988)==60) {
+    const uint32_t owner=REX_LOAD_U32(actor+1372);
+    if(owner) {ctx=saved;ctx.r3.u64=owner;sub_82157148(ctx,base);result=ctx.r3.u32;}
+  }
+  ctx=saved;return result?0x200u:0u;
+}
+
+uint32_t CreateOrbInstance(PPCContext& ctx, uint8_t* base, const Recipe& recipe, uint32_t owner_flags) {
   // XL family17 uses the same 64 instance records as the native batching
   // renderer, but its family pointer needs a private slot beyond native0..15.
   const auto saved = ctx;
   if (!orb_batch_node) {
     ctx.r3.u64 = recipe.efb[0]; ctx.r4.u64 = saved.r7.u32;
-    ctx.r5.u64 = saved.r8.u32; ctx.r6.u64 = recipe.flags[0] | 0x20000000;
+    ctx.r5.u64 = saved.r8.u32; ctx.r6.u64 = recipe.flags[0] | 0x20000000 | owner_flags;
     sub_821B83E8(ctx, base);
     orb_batch_node = ctx.r3.u32;
   }
@@ -232,14 +248,19 @@ extern "C" REX_FUNC(sub_821B0630) {
   for (uint32_t output : {saved.r4.u32, saved.r5.u32, saved.r6.u32})
     if (output) REX_STORE_U32(output, 0);
   if (!position) return;
-  ctx.r3.u64 = recipe->gate; ctx.r4.u64 = position;
-  sub_821B6DC8(ctx, base);
-  if (!ctx.r3.u32) { ctx = saved; return; }
+  const uint32_t owner_flags=EffectOwnerFlags(ctx,base,saved.r9.u32);
+  // Native foreground owners also bypass the spatial effect gate.
+  if(!owner_flags) {
+    ctx.r3.u64 = recipe->gate; ctx.r4.u64 = position;
+    sub_821B6DC8(ctx, base);
+    if (!ctx.r3.u32) { ctx = saved; return; }
+  }
   const uint32_t old_group = REX_LOAD_U32(0x82579AE0);
   REX_STORE_U32(0x82579AE0, recipe->group);
   uint32_t created = 0;
   if (recipe->family == 17) {
-    const uint32_t record = CreateOrbInstance(ctx, base, *recipe);
+    ctx=saved;
+    const uint32_t record = CreateOrbInstance(ctx, base, *recipe, owner_flags);
     if (saved.r6.u32) REX_STORE_U32(saved.r6.u32, record);
     created = record ? 1 : 0;
   }
@@ -248,7 +269,7 @@ extern "C" REX_FUNC(sub_821B0630) {
     if (recipe->efb[i] == 395) continue;
     ctx = saved;
     ctx.r3.u64 = recipe->efb[i]; ctx.r4.u64 = position;
-    ctx.r5.u64 = transform; ctx.r6.u64 = recipe->flags[i];
+    ctx.r5.u64 = transform; ctx.r6.u64 = recipe->flags[i] | owner_flags;
     // Render XL's own definitions as individual native attached effects.
     // This avoids indexing Empires' 16-entry batching cache with XL family17.
     // Persistent nodes use the same r4/r5 outputs and native821B0280 cleanup
@@ -263,7 +284,7 @@ extern "C" REX_FUNC(sub_821B0630) {
     ctx = saved;
     ctx.r3.u64 = recipe->efb[2]; ctx.r4.u64 = position;
     ctx.r5.u64 = recipe->transform ? transform : 0;
-    ctx.r6.u64 = recipe->flags[2];
+    ctx.r6.u64 = recipe->flags[2] | owner_flags;
     sub_821B6BE0(ctx, base);
     if (ctx.r3.u32) ++created;
   }
