@@ -6,7 +6,7 @@ e=Archive('empires');quotes=[]
 for event in range(27):
  b=e.get(392+event);endian='<' if struct.unpack_from('<I',b)[0]<len(b) else '>'
  u=lambda at:struct.unpack_from(endian+'I',b,at)[0]
- for char,profile in [(1,5),(2,3)]:
+ for char,profile in [(1,5),(2,3),(3,1),(4,3)]:
   p=u(profile*4);s=p+u(p)
   for slot in range(u(s)//4):
    at=s+u(s+slot*4);text=b[at:b.index(0,at)].decode('cp1252')
@@ -29,7 +29,7 @@ void __imp__sub_821F4378(PPCContext&c,uint8_t*){++calls;weapon_unit=c.r4.u32;}
 void __imp__sub_821E6058(PPCContext&c,uint8_t*){++calls;c.r3.u64=115;}
 void __imp__sub_821EE1D0(PPCContext&c,uint8_t*b){c.r3.u64=unit;sub_821E6058(c,b);classification=c.r3.u32;}
 void __imp__sub_821E5580(PPCContext&c,uint8_t*){++calls;c.r3.u64=45;}
-void __imp__sub_821ED678(PPCContext&c,uint8_t*){++calls;assert(c.r3.u32==3||c.r3.u32==5||c.r3.u32==45);c.r3.u64=native_string;}
+void __imp__sub_821ED678(PPCContext&c,uint8_t*){++calls;assert(c.r3.u32==1||c.r3.u32==3||c.r3.u32==5||c.r3.u32==45);c.r3.u64=native_string;}
 void __imp__sub_821F7198(PPCContext&,uint8_t*){++calls;}
 void __imp__sub_821EF028(PPCContext&c,uint8_t*b){
  c.r3.u64=unit;sub_821E5580(c,b);c.r4.u64=slot;sub_821ED678(c,b);rendered=c.r3.u32;
@@ -73,29 +73,31 @@ Quote quotes[]={TABLE};
 int main(){SetErrorMode(SEM_NOGPFAULTERRORBOX);auto*b=arena.data();put32(b,0x827A6B80,0x20000);
 for(unsigned u:{590u,595u}){b[0x20000+u*44+6]=68;b[0x20000+u*44+7]=114;}
 for(unsigned u:{591u,596u}){b[0x20000+u*44+6]=69;b[0x20000+u*44+7]=115;}
+b[0x20000+221*44+6]=66;b[0x20000+221*44+7]=112;
+b[0x20000+169*44+6]=67;b[0x20000+169*44+7]=113;
 native_string=0x80000;unsigned captions=0,facial=0;
 for(auto q:quotes){const auto* authored=SceneSubtitle(q.character,q.event,q.slot);if(!authored||!authored[0])continue;
- assert(std::strlen(authored)<=120);unit=q.character==1?595:596;slot=q.slot;put32(b,0x8274A06C,q.event);
+ assert(std::strlen(authored)<=120);unit=q.character==1?595:q.character==2?596:q.character==3?221:169;slot=q.slot;put32(b,0x8274A06C,q.event);
  std::memcpy(b+native_string,q.original,std::strlen(q.original)+1);PPCContext c{};sub_821EF028(c,b);
  std::string raw(reinterpret_cast<char*>(b+rendered));auto tag=q.original;auto at=std::strchr(tag,'@');
  assert(raw==std::string(authored)+(at?at:""));assert(get32(b,0x1000+76)==5240);
  assert(!xl_scene_dialogue&&!xl_scene_speaker);if(face_label>=4559&&face_label<=5405)++facial;
  ++captions;
 }
-assert(captions==100&&facial==72);
-for(unsigned u:{0u,590u,591u,595u,596u,597u})for(unsigned on=0;on<2;++on){enabled=on;PPCContext c{};calls=0;c.r4.u64=0x1800;c.r5.u64=u;put32(b,0x1800,99);put32(b,0x1804,123);
- sub_821F4628(c,b);bool suppressed=on&&(u==590||u==595);assert(calls==unsigned(!suppressed));if(suppressed)assert(!get32(b,0x1800)&&!get32(b,0x1804));
+assert(captions==200&&facial==144);
+for(unsigned u:{0u,169u,221u,590u,591u,595u,596u,597u})for(unsigned on=0;on<2;++on){enabled=on;PPCContext c{};calls=0;c.r4.u64=0x1800;c.r5.u64=u;put32(b,0x1800,99);put32(b,0x1804,123);
+ sub_821F4628(c,b);bool suppressed=on&&(u==590||u==595||u==169);assert(calls==unsigned(!suppressed));if(suppressed)assert(!get32(b,0x1800)&&!get32(b,0x1804));
  calls=0;c.r4.u64=u;sub_821F4378(c,b);assert(calls==1&&weapon_unit==(on&&(u==591||u==596)?596:u));
- unit=u;sub_821EE1D0(c,b);assert(classification==(on&&(u==591||u==596)?3:115));assert(!xl_scene_condition);
+ unit=u;sub_821EE1D0(c,b);assert(classification==(on&&(u==591||u==596||u==169)?3:on&&u==221?0:115));assert(!xl_scene_condition);
  c.r3.u64=u;sub_821E6058(c,b);assert(c.r3.u32==115); // Battle/unscoped motion untouched.
 }
 enabled=true;PPCContext c{};c.r3.u64=595;sub_821E5580(c,b);assert(c.r3.u32==45);
 unsigned inline_cases=0;
 struct InlineQuote {unsigned event;const char* original;};InlineQuote inline_quotes[]={INLINE_TABLE};
-for(auto q:inline_quotes)for(unsigned character:{0u,1u,2u})for(unsigned side:{0u,1u})for(unsigned on:{0u,1u}){
+for(auto q:inline_quotes)for(unsigned character:{0u,1u,2u,3u,4u})for(unsigned side:{0u,1u})for(unsigned on:{0u,1u}){
  enabled=on;put32(b,0x8274B9E8,side);auto scene=0x8274BAD8+side*96;
  put32(b,scene,0x3300);put32(b,scene+24,0x3400);put32(b,scene+52,1);put32(b,0x3300,0x8000);
- put16(b,0x3400,character?67+character:0);put32(b,0x8274A06C,q.event);put32(b,0x8274A930,182);
+ put16(b,0x3400,character==3?66:character==4?67:character?67+character:0);put32(b,0x8274A06C,q.event);put32(b,0x8274A930,182);
  constexpr unsigned cmd=0x1000,blob=0x90000;put32(b,cmd+4,blob);put32(b,cmd+8,0x3000);b[0x3006]=2;
  put32(b,cmd+12,0);put32(b,cmd+16,0x3100);put32(b,cmd+20,0x3200);b[cmd+80]=0;put32(b,cmd+24,1);
  put32(b,cmd+76,77);
@@ -110,7 +112,7 @@ for(auto q:inline_quotes)for(unsigned character:{0u,1u,2u})for(unsigned side:{0u
 }
 assert(!InlineSceneSubtitle(1,25,"An unrelated historical line."));
 put32(b,0x8274B9E8,2);assert(!ExtraSceneActor(0,b));assert(!ExtraSceneActor(32,b));
-std::cout<<"PASS:100 table subtitles,72 facial references; "<<inline_cases<<" actual native inline-opcode cases for12 extra captions, silent cue5240, original facial pointers/raw scripts preserved; event weapons/sword routing and unrelated/disabled paths.\n";
+std::cout<<"PASS:200 table subtitles,144 facial references; "<<inline_cases<<" actual native inline-opcode cases for24 extra captions, silent cue5240, original facial pointers/raw scripts preserved; event weapons/sword routing and unrelated/disabled paths.\n";
 }
 '''
 tail=tail.replace('INLINE_TABLE',','.join('{'+str(q['event'])+','+json.dumps(q['text'])+'}' for q in inline_quotes))

@@ -26,12 +26,17 @@ uint32_t Plate(uint32_t officer) {
 }
 uint32_t StrategyPortraits() {
   static const uint32_t result=[] {
-    std::ifstream file("mods/xl-roster/strategy-portraits.tl",std::ios::binary|std::ios::ate);
-    constexpr size_t expected=32+2*(36+512*512)+12;
-    if(!file || file.tellg()!=std::streampos(expected)) return 0u;
+    std::ifstream file("mods/xl-roster/strategy-portraits-xl.tl",std::ios::binary|std::ios::ate);
+    if(!file) file=std::ifstream("mods/xl-roster/strategy-portraits.tl",std::ios::binary|std::ios::ate);
+    constexpr size_t legacy_bytes=32+2*(36+512*512)+12;
+    constexpr size_t expanded_bytes=48+4*(36+512*512)+36;
+    if(!file) return 0u;
+    const unsigned count=file.tellg()==std::streampos(expanded_bytes)?4:file.tellg()==std::streampos(legacy_bytes)?2:0;
+    if(!count) return 0u;
+    const size_t expected=count==4?expanded_bytes:legacy_bytes;
     std::vector<uint8_t> bytes(expected);file.seekg(0);
     file.read(reinterpret_cast<char*>(bytes.data()),bytes.size());
-    const uint8_t header[]={0,3,0x3b,0x59,0,0,0,2,0,0,0,16};
+    const uint8_t header[]={0,3,0x3b,0x59,0,0,0,uint8_t(count),0,0,0,16};
     if(!file || std::memcmp(bytes.data(),header,sizeof(header))) return 0u;
     const uint32_t address=REX_KERNEL_MEMORY()->SystemHeapAlloc(uint32_t(bytes.size()));
     if(address) std::memcpy(REX_KERNEL_MEMORY()->virtual_membase()+address,bytes.data(),bytes.size());
@@ -62,21 +67,34 @@ void sw2e_xl_battle_plate(PPCRegister& file_index) {
 // Its822CF618 lookup maps imported bodies >=57 to Yukimura. Replace both the
 // atlas and tile index at this one audited draw call; coordinates stay native.
 void sw2e_xl_menu_portrait(PPCRegister& atlas,PPCRegister& tile,PPCRegister& officer) {
-  if(!sw2e::xl::Extended() || !sw2e::officers::ExtraRecord(officer.u32)) return;
+  if(!sw2e::xl::Extended()) return;
+  auto* base=REX_KERNEL_MEMORY()->virtual_membase();
+  int character=-1;
+  if(officer.u32==416 && sw2e::officers::ExtraRecord(416)) character=2;
+  if(officer.u32==417 && sw2e::officers::ExtraRecord(417)) character=3;
+  const uint32_t pool=REX_LOAD_U32(0x825D20A4);
+  if(officer.u32<415 && pool) {
+    const uint32_t unit=REX_LOAD_U16(pool+officer.u32*156);
+    if(unit==221) character=0;
+    if(unit==169) character=1;
+  }
+  if(character<0) return;
   if(const uint32_t portraits=Portraits()) {
-    atlas.u64=portraits;tile.u64=officer.u32==416?8:12;
+    atlas.u64=portraits;tile.u64=character*4;
     static uint32_t seen{};
-    const uint32_t bit=1u<<(officer.u32-416);
+    const uint32_t bit=1u<<character;
     if(!(seen&bit)) {seen|=bit;REXLOG_WARN("SM2 XL menu portrait: officer={} tile={} private atlas={:#x}",officer.u32,tile.u32,portraits);}
   }
 }
-uint32_t sw2e_strategy_extra_officer(uint32_t,unsigned);
+int sw2e_strategy_xl_character(uint32_t,unsigned);
 void sw2e_xl_strategy_portrait(PPCRegister& atlas,PPCRegister& first,PPCRegister& second,
                               PPCRegister& unit,PPCRegister& side) {
-  const uint32_t officer=sw2e_strategy_extra_officer(unit.u32,side.u32);
-  if(officer==415 || !sw2e::xl::Extended()) return;
+  const int character=sw2e_strategy_xl_character(unit.u32,side.u32);
+  if(character<0 || !sw2e::xl::Extended()) return;
   if(const uint32_t portraits=StrategyPortraits()) {
-    atlas.u64=portraits;first.u64=second.u64=officer==416?0:1;
+    auto* base=REX_KERNEL_MEMORY()->virtual_membase();
+    if(unsigned(character)>=REX_LOAD_U32(portraits+4)) return;
+    atlas.u64=portraits;first.u64=second.u64=character;
   }
 }
 extern "C" REX_FUNC(sub_822A3248) {

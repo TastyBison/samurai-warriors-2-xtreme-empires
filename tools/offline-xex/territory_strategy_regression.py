@@ -6,7 +6,7 @@ SRC=ROOT/'empires-rex10/src/recomp'
 OUT=ROOT/'empires-rex10/captures/2026-12-10/territory-strategy'
 OUT.mkdir(parents=True,exist_ok=True)
 (OUT/'mods/xl-roster').mkdir(parents=True,exist_ok=True)
-shutil.copy2(ROOT/'empires-gracia-test/runtime/mods/xl-roster/strategy-dialogue.bin',OUT/'mods/xl-roster/strategy-dialogue.bin')
+shutil.copy2(ROOT/'empires-rex10/captures/2026-12-14/xl-coverage/strategy-dialogue-v2.bin',OUT/'mods/xl-roster/strategy-dialogue-v2.bin')
 prefix=r"""
 #include <array>
 #include <cstdint>
@@ -34,6 +34,7 @@ void wr(uint8_t*b,uint32_t a,uint32_t v){a=map(a);assert(a+4<=memory.size());for
 struct Mem {uint32_t cursor=0x4000;uint8_t* virtual_membase(){return memory.data();}uint32_t SystemHeapAlloc(uint32_t n){uint32_t p=cursor;cursor+=(n+7)&~7u;assert(cursor<0x10000);return p;}} mem;
 #define REX_KERNEL_MEMORY() (&mem)
 bool enabled=true,yoshi=true;
+namespace sw2e::xl {bool Extended(){return enabled;}}
 namespace sw2e::officers {
 bool GraciaEnabled(){return enabled;}bool YoshimotoEnabled(){return enabled&&yoshi;}
 uint32_t ExtraRecord(uint32_t id){return id==416&&enabled?0x1000:id==417&&YoshimotoEnabled()?0x1200:0;}
@@ -104,7 +105,7 @@ int main(int argc,char**argv){if(argc>1){assert(StrategyTexts().count==unsigned(
  const uint32_t op=0x2800;
  for(unsigned side=0;side<2;++side){
   base[op+4]=0;base[op+5]=side;
-  for(unsigned unit:{35u,221u,595u,596u,603u}){
+  for(unsigned unit:{35u,169u,221u,595u,596u,603u}){
    wr(base,kStrategyDialogue+20+4*side,unit);
    c={};c.r3.u64=op;sub_821E7098(c,base);
    PPCRegister visible_side{};visible_side.u64=side;sw2e_strategy_render_side(visible_side);
@@ -113,7 +114,7 @@ int main(int argc,char**argv){if(argc>1){assert(StrategyTexts().count==unsigned(
    c.r3.u64=unit;sub_821E8FD0(c,base);
    assert(c.r3.u32==(extra==416?0x1700:extra==417?0x1800:0xd00d));
    for(auto fn:{sub_821E7190,sub_821E72E8,sub_821E7930,sub_821E7D30}){
-    c.r3.u64=op;fn(c,base);assert(rd(base,0x3000)==((unit==595||unit==596)?0xffffffffu:1234));
+    c.r3.u64=op;fn(c,base);assert(rd(base,0x3000)==((unit==595||unit==596||unit==221||unit==169)?0xffffffffu:1234));
    }
    c.r3.u64=op;sub_821E7428(c,base);c.r3.u64=op;sub_821E7930(c,base);assert(rd(base,0x3000)==1234);
    assert(sw2e_strategy_extra_officer(unit,side)==415);
@@ -124,13 +125,13 @@ int main(int argc,char**argv){if(argc>1){assert(StrategyTexts().count==unsigned(
  // Every authored event/variant passes all four production scopes on both
  // sides. Fixed speakers with the SAME numeric IDs must never get our text.
  unsigned authored_cases=0;
- for(unsigned side=0;side<2;++side)for(unsigned unit:{595u,596u}) {
+ for(unsigned side=0;side<2;++side)for(unsigned unit:{595u,596u,221u,169u}) {
   base[op+5]=side;wr(base,kStrategyDialogue+20+side*4,unit);
   for(const auto& entry:StrategyTexts().events)if(entry.slots) {
    wr(base,kStrategyDialogue,entry.event);
    c.r3.u64=op;sub_821E7098(c,base);
    for(unsigned slot=0;slot<entry.slots;++slot) {
-    const uint32_t group=entry.groups[unit-595];
+    const uint32_t group=entry.groups[unit==595?0:unit==596?1:unit==221?2:3];
     const uint32_t at=group+rd(base,group+slot*4);
     const size_t length=std::strlen(reinterpret_cast<char*>(base+at));
     assert(length>0&&length<=250);
@@ -143,9 +144,9 @@ int main(int argc,char**argv){if(argc>1){assert(StrategyTexts().count==unsigned(
    c.r3.u64=op;sub_821E7428(c,base);c.r3.u64=op;sub_821E7930(c,base);assert(seen_group==0xdead&&rd(base,0x3000)==1234);
   }
  }
- assert(authored_cases==784);
+ assert(authored_cases==1568);
  enabled=false;c.r3.u64=op;sub_821E7098(c,base);wr(base,kStrategyDialogue+24,596);c.r3.u64=op;sub_821E7930(c,base);assert(rd(base,0x3000)==1234&&seen_group==0xdead);
- std::cout<<"PASS: 417-choice capacity, native list isolation, selected exclusion, lieutenant restrictions, reopening predicates, setup scalar guards; 98 authored lines in 784 character/side/route cases, fixed speaker collisions, reset and disabled paths.\n";
+ std::cout<<"PASS: 417-choice capacity, native list isolation, selected exclusion, lieutenant restrictions, reopening predicates, setup scalar guards; 196 authored lines in 1568 character/side/route cases, fixed speaker collisions, reset and disabled paths.\n";
 }
 """
 matrix=[]

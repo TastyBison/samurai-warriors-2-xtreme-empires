@@ -6,25 +6,28 @@ thread_local bool strategy_mute{};
 thread_local uint32_t strategy_group{};
 thread_local int strategy_identity_side{-1};
 constexpr uint32_t kStrategyDialogue=0x8274A0B0;
-struct StrategyEvent {uint32_t event{},slots{},groups[2]{};};
+struct StrategyEvent {uint32_t event{},slots{},groups[4]{};};
 struct StrategyText {uint32_t count{};std::array<StrategyEvent,64> events{};};
 const StrategyText& StrategyTexts() {
   static const StrategyText result=[] {
     StrategyText out;
-    std::ifstream file("mods/xl-roster/strategy-dialogue.bin",std::ios::binary|std::ios::ate);
+    std::ifstream file("mods/xl-roster/strategy-dialogue-v2.bin",std::ios::binary|std::ios::ate);
+    if(!file) file=std::ifstream("mods/xl-roster/strategy-dialogue.bin",std::ios::binary|std::ios::ate);
     if(!file || file.tellg()<16 || file.tellg()>65536) return out;
     std::vector<uint8_t> data(size_t(file.tellg()));file.seekg(0);
     if(!file.read(reinterpret_cast<char*>(data.data()),data.size())) return out;
     auto word=[&](size_t at) {return uint32_t(data[at])<<24|uint32_t(data[at+1])<<16|uint32_t(data[at+2])<<8|data[at+3];};
-    if(std::memcmp(data.data(),"XSDG",4) || word(4)!=1 || !word(8) || word(8)>64) return out;
-    const uint32_t count=word(8),header=16+count*16;
+    if(std::memcmp(data.data(),"XSDG",4) || (word(4)!=1 && word(4)!=2) || !word(8) || word(8)>64) return out;
+    const uint32_t characters=word(4)==1?2:word(12);
+    if(characters!=2 && characters!=4) return out;
+    const uint32_t stride=8+characters*4,count=word(8),header=16+count*stride;
     if(data.size()<header) return out;
     for(uint32_t i=0;i<count;++i) {
-      auto& entry=out.events[i];entry.event=word(16+i*16);entry.slots=word(20+i*16);
+      auto& entry=out.events[i];entry.event=word(16+i*stride);entry.slots=word(20+i*stride);
       if(entry.event<27 || entry.event>374 || !entry.slots || entry.slots>2) return StrategyText{};
       for(uint32_t j=0;j<i;++j) if(out.events[j].event==entry.event) return StrategyText{};
-      for(unsigned character=0;character<2;++character) {
-        const uint32_t group=word(24+i*16+character*4);entry.groups[character]=group;
+      for(unsigned character=0;character<characters;++character) {
+        const uint32_t group=word(24+i*stride+character*4);entry.groups[character]=group;
         if(group<header || group%4 || uint64_t(group)+entry.slots*4>data.size()) return StrategyText{};
         for(uint32_t slot=0;slot<entry.slots;++slot) {
           const uint32_t offset=word(group+slot*4);
@@ -40,30 +43,40 @@ const StrategyText& StrategyTexts() {
     auto* memory=REX_KERNEL_MEMORY();const uint32_t address=memory->SystemHeapAlloc(data.size());
     if(!address) return StrategyText{};
     std::memcpy(memory->virtual_membase()+address,data.data(),data.size());
-    for(uint32_t i=0;i<count;++i) for(auto& group:out.events[i].groups) group+=address;
+    for(uint32_t i=0;i<count;++i) for(auto& group:out.events[i].groups) if(group) group+=address;
     out.count=count;
-    REXLOG_WARN("SM2 XL strategy subtitles loaded: {} events, Gracia and Yoshimoto; silent speech",count);
+    REXLOG_WARN("SM2 XL strategy subtitles loaded: {} events, four-character support; silent speech",count);
     return out;
   }();
   return result;
 }
+int StrategyCharacter(uint32_t unit) {
+  if(!sw2e::xl::Extended()) return -1;
+  if(unit==595 && sw2e::officers::GraciaEnabled()) return 0;
+  if(unit==596 && sw2e::officers::YoshimotoEnabled()) return 1;
+  if(unit==221) return 2;
+  if(unit==169) return 3;
+  return -1;
+}
 uint32_t StrategyGroup(uint8_t* base,uint32_t opcode) {
   const unsigned side=REX_LOAD_U16(opcode+4)!=0;
   const uint32_t unit=REX_LOAD_U32(kStrategyDialogue+20+side*4);
-  if(!strategy_actual[side] || (unit!=595 && unit!=596)) return 0;
-  if(unit==595?!sw2e::officers::GraciaEnabled():!sw2e::officers::YoshimotoEnabled()) return 0;
+  const int character=StrategyCharacter(unit);
+  if(!strategy_actual[side] || character<0) return 0;
   const uint32_t event=REX_LOAD_U32(kStrategyDialogue);
   for(const auto& entry:StrategyTexts().events)
-    if(entry.slots && entry.event==event) return entry.groups[unit-595];
+    if(entry.slots && entry.event==event) return entry.groups[character];
   return 0;
 }
 bool StrategyMute(uint8_t* base,uint32_t opcode) {
   const unsigned side=REX_LOAD_U16(opcode+4)!=0;
   if(!strategy_actual[side]) return false;
   const uint32_t unit=REX_LOAD_U32(kStrategyDialogue+20+side*4);
-  return (unit==595 && sw2e::officers::GraciaEnabled()) ||
-         (unit==596 && sw2e::officers::YoshimotoEnabled());
+  return StrategyCharacter(unit)>=0;
 }
+}
+int sw2e_strategy_xl_character(uint32_t unit,unsigned side) {
+  return side<2 && strategy_actual[side]?StrategyCharacter(unit):-1;
 }
 uint32_t sw2e_strategy_extra_officer(uint32_t unit,unsigned side) {
   if(side>1 || !strategy_actual[side]) return 415;

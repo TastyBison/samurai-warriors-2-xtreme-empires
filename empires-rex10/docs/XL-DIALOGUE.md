@@ -112,3 +112,15 @@ cover primary/alternate text and voice branches; original event flow stays nativ
 Actual/fixed speaker-domain tracking avoids595/596 system-actor collisions.
 784 route cases,21 loader cases and existing battle dialogue tests pass. No new
 voice recordings or modifications to native event archives. Live checks pending.
+
+## 14 December: Toshiie and Motochika strategy/cutscene coverage
+
+Both now use authored, character-specific strategy lines across the same39
+events as Gracia/Yoshimoto (49 lines each). Unmatched speech stays silent.
+Original XL gallery busts are used for strategy panels. Cutscene identity,
+subtitles, mouth-animation references and scoped event equipment handling now
+cover all four imports. Existing battle dialogue recordings remain installed.
+See MODLOG and tools/offline-xex/prepare_all_xl_strategy.py.
+
+Installed in the normal empires-xl build; offline verification passed.
+Live scene confirmation is still required.

@@ -27,21 +27,22 @@ tail=r'''
 unsigned call(void(*fn)(PPCContext&,uint8_t*),unsigned value){PPCContext c{};c.r1.u64=0x10000;c.r3.u64=value;fn(c,arena.data());assert(c.r1.u32==0x10000);return c.r3.u32;}
 int main(){SetErrorMode(SEM_NOGPFAULTERRORBOX);auto*b=arena.data();put32(b,0x827a6b80,0x40000);
 for(unsigned unit=0;unit<597;++unit)b[0x40000+unit*44+6]=unit%60;
+b[0x40000+221*44+6]=66;b[0x40000+169*44+6]=67;
 b[0x40000+595*44+6]=68;b[0x40000+596*44+6]=69;
 TABLE
 unsigned cases=0;
 for(unsigned flags=0;flags<8;++flags){extended=flags&1;gracia=flags&2;yoshimoto=flags&4;
- for(unsigned unit=0;unit<595;++unit){assert(call(sub_821EA6E8,unit)==call(__imp__sub_821EA6E8,unit));++cases;}
+ for(unsigned unit=0;unit<595;++unit){assert(call(sub_821EA6E8,unit)==(extended&&unit==221?70:extended&&unit==169?71:call(__imp__sub_821EA6E8,unit)));++cases;}
  for(unsigned compact=0;compact<68;++compact){assert(call(sub_821EA608,compact)==call(__imp__sub_821EA608,compact));++cases;}
- for(unsigned unit:{595u,596u}){
-  bool active=extended&&(unit==595?gracia:yoshimoto);unsigned index=unit==595?68:69;
-  assert(call(sub_821EA6E8,unit)==(active?index:67));
+ for(unsigned unit:{595u,596u,221u,169u}){
+  bool active=extended&&(unit==595?gracia:unit==596?yoshimoto:true);unsigned index=unit==595?68:unit==596?69:unit==221?70:71;
+  assert(call(sub_821EA6E8,unit)==(active?index:call(__imp__sub_821EA6E8,unit)));
   assert(call(sub_821EA608,index)==(active?unit:594));
   resolved_unit=unit;
   for(unsigned token:{900u,950u,951u,952u,953u,954u}){
-   auto scene=call(sub_821F0380,token);assert(scene==(active?index:67));
+   auto scene=call(sub_821F0380,token);assert(scene==(active?index:call(__imp__sub_821EA6E8,unit)));
    auto final_unit=call(sub_821EA608,scene);assert(final_unit==(active?unit:594));
-   if(active)assert(b[0x40000+final_unit*44+6]==(unit==595?68:69));
+   if(active)assert(b[0x40000+final_unit*44+6]==(unit==595?68:unit==596?69:unit==221?66:67));
    ++cases;
   }
  }

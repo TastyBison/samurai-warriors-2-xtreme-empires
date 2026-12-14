@@ -902,3 +902,38 @@ reference; retain the latest XL fixes as the common base. Planned gameplay
 changes remain optional and unimplemented. Game assets, generated native code,
 binaries, SDKs and saves are excluded. Repository setup does not alter or launch
 the playable XL package. See root README and docs/DEVELOPMENT.md.
+
+## 2026-12-14 - Toshiie and Motochika presentation parity
+
+Extended the Gracia/Yoshimoto strategy and event presentation fixes to Toshiie
+(unit221/body66/motion112) and Motochika (169/67/113). Native compact scene IDs
+65/66 are player copies;67 remains no-character. Private compact70/71 now
+round-trip to221/169, while68/69 retain595/596. Scene preload/ready covers all
+imported bodies66..69, including configurations without additional slots.
+
+Added character-specific table and inline rally captions using native facial
+references with silent cue5240. Toshiie uses spear-compatible event class0 and
+his own equipment template; Motochika uses class3 without the borrowed event
+spear. These classifications are scoped to scene conditions. Battle movesets,
+voices and Gracia's existing event classification remain unchanged.
+
+Strategy actual-speaker routing now includes221/169. XSDG v2 adds four groups
+per event (Gracia,Yoshimoto,Toshiie,Motochika);39 events/196 authored lines, with
+no fabricated recordings. Legacy XSDG v1 remains supported. Fixed advisers and
+other speaker domains retain native dialogue. Four original XL gallery busts
+(archive101 tiles28,29,26,27) supply the strategy atlas; menu portraits also
+resolve the two existing officers through their native records.
+
+Verified: release build;5496 native identity cases;512 scene lifecycle cases;
+200 table captions/144 facial references;120 actual inline opcode cases for24
+new captions;1568 strategy routes;196 text round trips;22 malformed/new-format
+loader cases plus21 legacy cases;90 production portrait routes. Original XL
+bust images decoded after conversion with mean RGB error below4.2. No game
+launched. Live scene confirmation remains pending.
+
+Installed only the new executable and two new assets into empires-xl/runtime.
+Native save and four current character sidecars hashed unchanged. Previous
+executable/manifest/readme backed up under captures/2026-12-14/xl-coverage/
+release-before. New EXE SHA256:
+4f18cad19768a89a366941095c9a4307893460885ff265d12ac23827775f74ea.
+Normal launcher unchanged; test packages and SW4 experiment not installed over.

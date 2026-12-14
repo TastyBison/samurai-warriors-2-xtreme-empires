@@ -493,14 +493,14 @@ extern "C" REX_FUNC(sub_8222FCA0) {
   __imp__sub_8222FCA0(ctx, base);
 }
 
-// The scene resource list packs body IDs into six bits. New bodies68/69
+// The scene resource list packs body IDs into six bits. Imported bodies66..69
 // therefore never get their own preload. Use the proven load-then-parse path,
 // including scenes which enter the ready phase without the preload phase.
 namespace {
 void PrepareExtraSceneBodies(PPCContext& ctx,uint8_t* base,bool parse) {
-  if(!sw2e::xl::Extended() || !sw2e::officers::GraciaEnabled()) return;
+  if(!sw2e::xl::Extended()) return;
   const auto outgoing=ctx;
-  for(uint32_t model=68;model<sw2e::xl::BodyCount();++model) {
+  for(uint32_t model=66;model<sw2e::xl::BodyCount();++model) {
     ctx=outgoing;ctx.r3.u64=model;ctx.r4.u64=0;ctx.r5.u64=1;ctx.r6.u64=0;
     sub_8222F268(ctx,base);
     if(!parse) continue;
@@ -561,9 +561,11 @@ extern "C" REX_FUNC(sub_821B3500) {
 
 // The event renderer has its own compact character identifiers. Native67 is
 // "no character" (unit594); do not reuse it or a stock named character.
-//68/69 are private scene identifiers, distinct from unit595/596 and body68/69.
+//68..71 are private scene identifiers. Keep native65/66 player copies and67 sentinel.
 extern "C" REX_FUNC(sub_821EA6E8) {
   if(sw2e::xl::Extended()) {
+    if(ctx.r3.u32==221) {ctx.r3.u64=70;return;}
+    if(ctx.r3.u32==169) {ctx.r3.u64=71;return;}
     if(ctx.r3.u32==595 && sw2e::officers::ExtraRecord(416)) {ctx.r3.u64=68;return;}
     if(ctx.r3.u32==596 && sw2e::officers::ExtraRecord(417)) {ctx.r3.u64=69;return;}
   }
@@ -571,6 +573,8 @@ extern "C" REX_FUNC(sub_821EA6E8) {
 }
 extern "C" REX_FUNC(sub_821EA608) {
   if(sw2e::xl::Extended()) {
+    if(ctx.r3.u32==70) {ctx.r3.u64=221;return;}
+    if(ctx.r3.u32==71) {ctx.r3.u64=169;return;}
     if(ctx.r3.u32==68 && sw2e::officers::ExtraRecord(416)) {ctx.r3.u64=595;return;}
     if(ctx.r3.u32==69 && sw2e::officers::ExtraRecord(417)) {ctx.r3.u64=596;return;}
   }

@@ -18,3 +18,17 @@ live testing. The historical narrow-defeat crash is not confirmed fixed.
 This source snapshot records the working development state. It does not claim
 that a new clone can reproduce the release without the external local SDK,
 generated code and privately prepared donor assets.
+
+## Presentation update: 2026-12-14
+
+The normal XL package now includes Toshiie and Motochika strategy portraits,
+49 authored strategy lines each, cutscene identity, subtitles, facial references
+and event weapon handling. Gracia/Yoshimoto coverage is retained. Shared fixes
+belong on all development tracks; no planned gameplay adjustments are enabled.
+
+Current executable SHA256:
+`4f18cad19768a89a366941095c9a4307893460885ff265d12ac23827775f74ea`.
+
+The earlier hash above records the original baseline. Previous normal XL files
+are backed up locally. Saves were verified unchanged. Offline checks and the
+release build passed; live scene confirmation remains pending.

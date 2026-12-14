@@ -23,20 +23,20 @@ namespace sw2e::officers{bool enabled=true,yoshi=true;bool GraciaEnabled(){retur
 namespace sw2e::xl{
 enum class Pool{body};struct Storage{std::array<uint32_t,8>pools{0x1000};};
 bool enabled=true;bool Extended(){return enabled;}
-unsigned BodyCount(){return sw2e::officers::yoshi?70:69;}
+unsigned BodyCount(){return !sw2e::officers::enabled?68:sw2e::officers::yoshi?70:69;}
 const Storage&Assets(){static const Storage s;return s;}
 }
 unsigned fail_mask{},loads{},parses{},bad_parses{};
 void __imp__sub_8215C7C8(PPCContext&c,uint8_t*){c.r3.u64=0x1111;c.lr=0x2222;}
 void __imp__sub_8215CB10(PPCContext&c,uint8_t*){c.r3.u64=0x3333;c.lr=0x4444;}
 void sub_8222F268(PPCContext&c,uint8_t*){
- assert(c.r3.u32>=68&&c.r3.u32<sw2e::xl::BodyCount()&&c.r4.u32==0&&c.r5.u32==1&&c.r6.u32==0);
+ assert(c.r3.u32>=66&&c.r3.u32<sw2e::xl::BodyCount()&&c.r4.u32==0&&c.r5.u32==1&&c.r6.u32==0);
  unsigned id=c.r3.u32,p=0x1000+id*160;++loads;
- if(!(fail_mask&(1u<<(id-68)))&&!read32(p+24)){write32(p,0x1110);write32(p+4,0x2220);}
+ if(!(fail_mask&(1u<<(id-66)))&&!read32(p+24)){write32(p,0x1110);write32(p+4,0x2220);}
  c.r3.u64=0xdead;c.r4.u64=0xbeef;c.lr=0xbad;
 }
 void sub_8222F3B8(PPCContext&c,uint8_t*){
- assert(c.r3.u32>=68&&c.r3.u32<sw2e::xl::BodyCount()&&c.r4.u32==1);
+ assert(c.r3.u32>=66&&c.r3.u32<sw2e::xl::BodyCount()&&c.r4.u32==1);
  unsigned p=0x1000+c.r3.u32*160;
  if(!read32(p+24)){
   if(!read32(p)||!read32(p+4))++bad_parses;
@@ -48,15 +48,15 @@ void sub_8222F3B8(PPCContext&c,uint8_t*){
 tail=r'''
 int main(){unsigned cases=0;
  for(unsigned yoshi:{0u,1u})for(unsigned seed=0;seed<32;++seed)for(unsigned mode=0;mode<8;++mode){
-  arena.fill(0);loads=parses=bad_parses=0;fail_mask=mode==2?3:mode==7?1:0;
+  arena.fill(0);loads=parses=bad_parses=0;fail_mask=mode==2?15:mode==7?1:0;
   sw2e::officers::enabled=mode!=6;sw2e::officers::yoshi=yoshi;sw2e::xl::enabled=mode!=5;
   PPCContext c{};c.r3.u64=seed;c.r4.u64=seed+7;c.r5.u64=seed+19;c.r6.u64=seed+31;c.nonvolatile=0x12340000+seed;
   if(mode==1||mode==4){PPCContext expected=c;__imp__sub_8215C7C8(expected,arena.data());sub_8215C7C8(c,arena.data());assert(!std::memcmp(&c,&expected,sizeof c));}
   if(mode==4)arena.fill(0);
-  if(mode==3)for(unsigned id=68;id<sw2e::xl::BodyCount();++id)write32(0x1000+id*160+24,1);
+  if(mode==3)for(unsigned id=66;id<sw2e::xl::BodyCount();++id)write32(0x1000+id*160+24,1);
   PPCContext expected=c;__imp__sub_8215CB10(expected,arena.data());sub_8215CB10(c,arena.data());
   assert(!std::memcmp(&c,&expected,sizeof c)&&!bad_parses);
-  const unsigned expected_parses=(mode==2||mode==3||mode==5||mode==6)?0:mode==7?yoshi:1+yoshi;
+  const unsigned expected_parses=(mode==2||mode==3||mode==5)?0:mode==6?2:mode==7?2+yoshi:3+yoshi;
   assert(parses==expected_parses);
   sub_8215CB10(c,arena.data());assert(!bad_parses&&parses==expected_parses);
   ++cases;
