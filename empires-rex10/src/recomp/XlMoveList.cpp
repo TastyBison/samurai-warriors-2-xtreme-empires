@@ -1,5 +1,6 @@
 #include "generated/default/samurai_warriors_2_empires_init.h"
 #include "recomp/XlExtended.h"
+#include "recomp/NewOfficerWeapons.h"
 #include "recomp/AdditionalOfficerSlots.h"
 #include <cstring>
 
@@ -8,7 +9,7 @@ thread_local bool toshiie_move_list=false;
 bool IsToshiie(PPCContext& ctx,uint8_t* base,uint32_t officer) {
   if(!sw2e::xl::Extended() || officer>=415) return false;
   const auto incoming=ctx;ctx.r3.u64=officer;sub_821618D8(ctx,base);
-  const bool result=ctx.r3.u32==221;ctx=incoming;return result;
+  const bool result=ctx.r3.u32==221 || sw2e::edit::CustomMotion(ctx.r3.u32,base)==112;ctx=incoming;return result;
 }
 uint32_t BuffDescription() {
   static const uint32_t text=[] {
@@ -26,6 +27,11 @@ extern "C" REX_FUNC(sub_8232CFC8) {
   // Native type0=Charge,1=Normal,2=Special. Its private-motion fallback
   // returns0, incorrectly labelling Toshiie as Charge (also used in stats).
   if(ctx.r3.u32==416 && sw2e::officers::ExtraRecord()) {ctx.r3.u64=2;return;}
+  if(ctx.r3.u32>=400 && ctx.r3.u32<415 && sw2e::xl::Extended()) {
+    const auto incoming=ctx;sub_821618D8(ctx,base);
+    const uint32_t motion=sw2e::edit::CustomMotion(ctx.r3.u32,base);ctx=incoming;
+    if(motion==114) {ctx.r3.u64=2;return;}
+  }
   if(IsToshiie(ctx,base,ctx.r3.u32)) {ctx.r3.u64=1;return;}
   __imp__sub_8232CFC8(ctx,base);
 }

@@ -143,6 +143,11 @@ extern "C" REX_FUNC(sub_821E6058) {
   if(xl_scene_condition) {
     const unsigned character=ExtraSceneUnit(ctx.r3.u32,base);
     if(character==2 || character==3 || character==4) {ctx.r3.u64=character==3?0:3;return;}
+    // Keep native custom identities/voices while selecting a valid event pose.
+    const uint32_t motion=sw2e::edit::CustomMotion(ctx.r3.u32,base);
+    if(motion==112 || motion==113 || motion==114 || motion==115) {
+      ctx.r3.u64=motion==112?0:motion==114?5:3;return;
+    }
   }
   __imp__sub_821E6058(ctx,base);
 }

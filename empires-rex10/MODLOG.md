@@ -937,3 +937,42 @@ executable/manifest/readme backed up under captures/2026-12-14/xl-coverage/
 release-before. New EXE SHA256:
 4f18cad19768a89a366941095c9a4307893460885ff265d12ac23827775f74ea.
 Normal launcher unchanged; test packages and SW4 experiment not installed over.
+
+## 2026-12-14 - Six XL movesets for custom officers
+
+Added Toshiie112, Motochika113, Gracia114, Yoshimoto115, Kojiro104 and
+Katsuie105 to the expanded New Officer Weapon/style list. Both sexes can select
+all six; the original five female-only stock exceptions remain unchanged. Menu
+capacity is35 (30 male/35 female with all XL slots enabled). Names and bitmap
+labels have separate bounded storage; new labels are markers282..287.
+
+Native evidence: editor style at editor+1060 is the existing56-byte profile's
+32-bit field+32. Native821AD6F0 reconstructs custom units420..434 and copies
+that value into unit row+7, preserving body+6 from profile+24 and voice data.
+No new save format or live-save edit is needed. Native8215FCA8 otherwise returns
+generic equipment106 for XL styles: override maps tiers to private templates
+141/145/149/153/133/137. Custom inventory selection resolves that same motion
+through the native officer/unit record, reusing each style's existing four tiers.
+
+Native8220E6F8 derives preview equipment from82209848, which classifies XL
+styles as0. Scoped wrapper8220E328 selects proper XL equipment. The common
+actor preparation now loads motions/equipment while retaining custom bodies
+60..63, or native editor body parts within that scope. Existing named-officer
+body replacement remains active outside the custom scope. Native custom voice
+selection is retained; hero audio routing continues to require named bodies.
+Toshiie/Gracia custom styles receive Normal/Special move-list types. Scoped
+event-pose classification handles private motions without changing custom
+identity or subtitles, including custom player copies590/591.
+
+Verified release build,1070 offline cases including real native8220B578 body
+changes and821AD6F0 record reconstruction; all15 custom slots,6 styles,4 weapon
+tiers, preview scopes, inventory/type routes,64 menu masks, slot enable flags,
+player-copy identity, named and disabled paths. Expanded scene regression
+passed200 table captions/144 face references/120 native inline cases. Caption
+atlas independently decoded:14 labels, alpha mean error0.56/255.
+
+Installed executable and new-officer-xl-labels.tl into empires-xl only. Native
+save and6 character sidecars hashed unchanged; backup at captures/2026-12-14/
+custom-xl/release-before. EXE SHA256:
+b4abf930eb022dc5061c5a0e3b79693bc1e7e21b5835305c53d95af535459a93.
+No game launched; live editor/combat confirmation remains pending.

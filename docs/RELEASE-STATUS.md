@@ -32,3 +32,17 @@ Current executable SHA256:
 The earlier hash above records the original baseline. Previous normal XL files
 are backed up locally. Saves were verified unchanged. Offline checks and the
 release build passed; live scene confirmation remains pending.
+
+## Custom XL movesets: 2026-12-14
+
+The normal XL build now exposes all six XL styles in the New Officer Weapon
+list for male and female custom characters. Their own body, colours and voice
+settings are retained. Styles use the matching imported equipment and existing
+weapon progression. The existing custom-officer save format is unchanged.
+
+Current executable SHA256:
+`b4abf930eb022dc5061c5a0e3b79693bc1e7e21b5835305c53d95af535459a93`.
+
+Release build and native offline save/reload/preview checks passed. Live editor
+and battle confirmation remains pending. Native save and character sidecars
+were verified unchanged during installation. Play Empires is still the launcher.

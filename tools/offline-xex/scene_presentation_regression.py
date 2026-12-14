@@ -16,6 +16,7 @@ prefix=prefix[:prefix.index('namespace sw2e::hooks')]
 prefix=prefix.replace('uint16_t u16;','uint16_t u16;uint8_t u8;')
 prefix+=r'''
 bool enabled=true;
+namespace sw2e::edit {uint32_t CustomMotion(uint32_t unit,uint8_t*){return enabled&&unit==420?112:UINT32_MAX;}}
 namespace sw2e::xl {bool Extended(){return enabled;}}
 namespace sw2e::officers {uint32_t ExtraRecord(uint32_t id){return enabled&&(id==416||id==417)?0x7000:0;}}
 unsigned calls{},weapon_unit{},classification{},unit{},slot{},rendered{},face_label{};
@@ -91,7 +92,8 @@ for(unsigned u:{0u,169u,221u,590u,591u,595u,596u,597u})for(unsigned on=0;on<2;++
  unit=u;sub_821EE1D0(c,b);assert(classification==(on&&(u==591||u==596||u==169)?3:on&&u==221?0:115));assert(!xl_scene_condition);
  c.r3.u64=u;sub_821E6058(c,b);assert(c.r3.u32==115); // Battle/unscoped motion untouched.
 }
-enabled=true;PPCContext c{};c.r3.u64=595;sub_821E5580(c,b);assert(c.r3.u32==45);
+enabled=true;PPCContext c{};unit=420;sub_821EE1D0(c,b);assert(classification==0);c.r3.u64=420;sub_821E6058(c,b);assert(c.r3.u32==115);
+c.r3.u64=595;sub_821E5580(c,b);assert(c.r3.u32==45);
 unsigned inline_cases=0;
 struct InlineQuote {unsigned event;const char* original;};InlineQuote inline_quotes[]={INLINE_TABLE};
 for(auto q:inline_quotes)for(unsigned character:{0u,1u,2u,3u,4u})for(unsigned side:{0u,1u})for(unsigned on:{0u,1u}){

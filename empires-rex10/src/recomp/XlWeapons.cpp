@@ -1,5 +1,6 @@
 #include "generated/default/samurai_warriors_2_empires_init.h"
 #include "recomp/XlExtended.h"
+#include "recomp/NewOfficerWeapons.h"
 #include "recomp/AdditionalOfficerSlots.h"
 #include <array>
 #include <cstring>
@@ -80,6 +81,8 @@ int Character(PPCContext& ctx,uint8_t* base,uint32_t officer) {
   if(!sw2e::xl::Extended() || (officer>=415 && !sw2e::officers::ExtraRecord(officer))) return -1;
   const auto saved=ctx;ctx.r3.u64=officer;sub_821618D8(ctx,base);
   const uint32_t id=ctx.r3.u32;ctx=saved;
+  if(const auto* style=sw2e::edit::FindXl(sw2e::edit::CustomMotion(id,base)))
+    if(style->item_character<Characters()) return int(style->item_character);
   for(uint32_t i=0;i<Characters();++i) if(id==item_officers[i]) return i;
   return -1;
 }

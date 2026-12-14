@@ -1,5 +1,6 @@
 #include "generated/default/samurai_warriors_2_empires_init.h"
 #include "recomp/XlExtended.h"
+#include "recomp/NewOfficerWeapons.h"
 #include "recomp/XlEffectLayout.h"
 #include "recomp/GraciaEffectLayout.h"
 #include "recomp/XlOrbs.h"
@@ -86,6 +87,7 @@ void Relocate(PPCRegister& pointer, Pool kind) {
 
 void PrepareActor(PPCContext& ctx, uint8_t* base) {
   if (!Extended()) return;
+  if(sw2e::edit::PrepareCustomActor(ctx,base)) return;
   // Battle setup selects the generic body independently of the action slot.
   // Identify the imported officer by its private motion before replacing all
   // three constructor arguments; checking only the requested body misses the
