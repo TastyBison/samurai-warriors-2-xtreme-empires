@@ -191,13 +191,22 @@ extern "C" REX_FUNC(sub_82272708) {
 
 extern "C" REX_FUNC(sub_822743B0) {
   // Keep native timing, cancellation and Musou's positional emitters. Translate
-  // only the resulting queue request, while this actor's voice call is scoped.
+  // queued requests and deferred emitter cues while this actor is scoped.
   const uint32_t previous_program=voice_program,previous_owner=voice_owner;
   voice_program=VoiceProgram(ctx.r3.u32,base);voice_owner=ctx.r3.u32;
   static uint32_t traces{};
   if(traces++<16) REXLOG_WARN("SM2 XL voice request: index={} event={} first_program={}",voice_owner,ctx.r4.u32,voice_program);
   __imp__sub_822743B0(ctx,base);
   voice_program=previous_program;voice_owner=previous_owner;
+}
+
+// Player Musou events5/6 are deferred through positional emitter slots.
+// Translate before822744D4 stores the cancellation cue; the native scheduler
+// later copies that same cue to both emitters, outside the voice-call scope.
+void sw2e_xl_musou_voice_cue(PPCRegister& cue) {
+  const uint32_t event=cue.u32&255;
+  if(voice_program && (event==5 || event==6))
+    cue.u64=512+voice_program+event;
 }
 
 extern "C" REX_FUNC(sub_8225EAC0) {
@@ -223,7 +232,8 @@ extern "C" REX_FUNC(sub_82272890) {
     const uint32_t cue=512+voice_program+event;
     ctx.r4.u64=cue;
     // Native822743B0 stores the pre-translation cue for cancellation. Store
-    // the actual queued cue instead, including its two Musou emitters.
+    // the actual queued cue instead. Deferred Musou emitters use the pre-store
+    // hook above, since their playback occurs outside this scope.
     REX_STORE_U32(0x828318D0+160+voice_owner*256+244,cue);
     static uint32_t traces{};
     if(traces++<48) REXLOG_WARN("SM2 XL battle voice: actor={} event={} cue={}",voice_owner,event,cue);

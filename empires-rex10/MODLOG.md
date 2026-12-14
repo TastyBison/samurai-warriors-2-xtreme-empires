@@ -1006,3 +1006,36 @@ Executable is the current XL/custom-moveset build, SHA256:
 b4abf930eb022dc5061c5a0e3b79693bc1e7e21b5835305c53d95af535459a93.
 Use Free Mode; charge the gauge fully for three-bar effects. True Musou retains
 the normal low-life condition. Live gameplay confirmation remains pending.
+
+## 2026-12-14 - Musou positional voices and XL projectile timestep
+
+Player voice events5/6 in native822743B0 reserve two positional emitters and
+copy the cue to each descriptor at82274644. Playback happens after the scoped
+voice wrapper returns, bypassing the ordinary82272890 translation. Added a
+hook before822744D4: translate the cancellation cue and both later descriptors
+to the resident XL voice programs. All six named characters covered; custom
+characters retain their own voice identity and non-Musou events are unchanged.
+The twelve installed program5/6 recordings are sample/header/wave exact to XL.
+
+XL8814252C..88142544 uses the owner scale when >=0.00001f and otherwise uses its
+native default1. Empires82132A80 unconditionally uses the owner scale, including
+zero. Added a pre-multiply hook at82132A94 for verified private XL projectile
+prototype rows only, porting the donor fallback through native default address
+825193F0. Movement and lifetime share the corrected step. Fractional slowdown,
+outer timestep, stock prototypes and disabled imports remain native. This is
+confirmed code parity; the reported live projectile symptom needs retesting.
+
+Release build passed. Bounded native deferred-emitter fixture:42 cases and both
+real native emitter allocations; twelve donor recording comparisons. Production
+projectile hook vs actual XL timestep block:432 combinations plus11 negative
+scope cases. Both prior failures reproduced using unpatched native baselines.
+Existing420 production/native stance voice cases passed. Generated hooks checked
+before cancellation storage and before timestep multiplication respectively.
+No new runtime logging or probes added.
+
+Installed to empires-xl and empires-xl-level20-test, preserving each package's
+userdata and extra-officer sidecars by hash. Rollback EXEs/manifests/READMEs at
+captures/2026-12-14/musou-voice-step/packages-before. Source installer and native
+regression generator included; donor assets and private profiles stay local.
+EXE SHA256: aa0abeacc875e4e9446d014efae19c0a7bfc713fc25ef1952040789581cf7156.
+No game launched. Start/end speech and projectile speed await live confirmation.

@@ -10,6 +10,18 @@ file_path = "../game_files/default.xex"
 out_directory_path = "generated/default"
 includes = []
 
+# Preserve deferred positional Musou cues for imported named officers.
+[[entrypoint.midasm_hook]]
+address = 0x822744D4
+name = "sw2e_xl_musou_voice_cue"
+registers = ["r11"]
+
+# XL's paused-owner projectile fallback, scoped to private projectile banks.
+[[entrypoint.midasm_hook]]
+address = 0x82132A94
+name = "sw2e_xl_projectile_step"
+registers = ["f0", "r31"]
+
 # Capture invalid free-list links without changing allocator behaviour.
 [[entrypoint.midasm_hook]]
 address = 0x82355470

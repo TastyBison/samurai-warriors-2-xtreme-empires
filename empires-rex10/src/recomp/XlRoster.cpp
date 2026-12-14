@@ -361,6 +361,28 @@ extern "C" REX_FUNC(sub_821226B0) {
   __imp__sub_821226B0(ctx, base);
 }
 
+// XL8814252C..88142544 keeps projectiles moving when their owner's time
+// scale is effectively zero. Empires82132A80 uses that zero unconditionally.
+// Port the donor's epsilon/fallback only for verified private XL prototypes;
+// ordinary fractional slowdown, stock projectiles and the outer timestep stay
+// native. This affects movement and lifetime together, as in XL.
+void sw2e_xl_projectile_step(PPCRegister& scale, PPCRegister& projectile) {
+  if(!projectile.u32 || !REXCVAR_GET(sw2e_xl_roster) ||
+     !REXCVAR_GET(sw2e_xl_projectiles) || !(scale.f64<0.00001f)) return;
+  auto* base=REX_KERNEL_MEMORY()->virtual_membase();
+  const uint32_t owner=REX_LOAD_U32(projectile.u32+136);
+  const uint32_t state=owner?REX_LOAD_U32(owner+980):0;
+  if(!state) return;
+  const uint32_t motion=REX_LOAD_U8(state+28);
+  if(motion!=104 && motion!=105 && !sw2e::xl::Extended()) return;
+  const uint32_t bank=ProjectileBank(motion);
+  const uint32_t prototype=REX_LOAD_U32(projectile.u32+112);
+  if(!bank || prototype<bank+16 || prototype-bank-16>=256*72 ||
+     (prototype-bank-16)%72) return;
+  // Same native default used by82132A8C for an ownerless projectile.
+  scale.f64=std::bit_cast<float>(REX_LOAD_U32(0x825193F0));
+}
+
 // These hooks run immediately before native passive-condition branches.
 // XL 88158368..881583A8 ORs the passive with actor+1116, applying 1.6 once
 // per side. Empires' passive is 1.2. Change only the current multiply and
