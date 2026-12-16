@@ -162,6 +162,28 @@ int main(){
   auto name=context(0x3fe000);name.r4.u32=32766;name.r5.u32=32766;fn(name,base);
   assert(name.r3.u32==0x3fe000 && !std::strcmp(reinterpret_cast<const char*>(base+0x3fe000),"Gracia"));
  }
+ // The isolated test admits locked Kojiro/Katsuie without touching native unlocks.
+ constexpr uint32_t test_count=s+108+6*4,test_group=s+152+6*415*4;
+ put32(base,s+20072,0); // Reproduce their absence from the native source roster.
+ select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==0);
+ sw2e_xl_test_all_six=true;
+ select=context(0);sub_822D8AC8(select,base);
+ assert(get32(base,test_count)==2 && get32(base,test_group)==92 && get32(base,test_group+4)==93);
+ select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==2);
+ put32(base,s+23404,1);put32(base,s+21744,92);
+ select=context(0);sub_822D8AC8(select,base);
+ assert(get32(base,test_count)==1 && get32(base,test_group)==93);
+ put32(base,s+23404,0);
+ for(uint32_t id:{92u,93u}) {
+   PPCRegister officer{};officer.u32=id;PPCCRRegister condition{};
+   condition.compare<uint32_t>(id,0,XER{});sw2e_gracia_named_class(condition,officer);
+   assert(condition.lt && !condition.eq && !condition.gt && officer.u32==id);
+   auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==0);
+ }
+ sw2e_xl_test_all_six=false;
+ select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==0);
+ put32(base,s+20072,415);
+ std::cout<<"PASS: test-only Kojiro/Katsuie roster insertion, exclusion, repeat safety and unchanged native unlock getters; disabled regular roster preserved.\n";
  // Real battle slot conversion for both first and second positions, not a stub.
  constexpr uint32_t roster=0x82900ca8,unitbase_pointer=0x827a6b80,unitbase_table=0x80000;
  put32(base,unitbase_pointer,unitbase_table);
@@ -285,7 +307,7 @@ def build():
     selection=selection.replace('#include "recomp/TerritorySetup.inc"','')
     selection=selection.replace('#include "recomp/ExtraCampaignImport.inc"','')
     selection=selection.replace('#include "recomp/CampaignBattleEligibility.inc"','')
-    production+='\n'+selection[selection.index('namespace sw2e::hooks'):]
+    production+='\n'+selection[selection.index('REXCVAR_DEFINE_BOOL'):]
     native=[]
     wanted={'821618D8','82162488','82163298','82163340','82162870','82162350','822D8AC8','8233A060','82331B38','82331B90','821678C0','82167BE0','82167928','82167C50'}
     for path in (ROOT/'empires-rex10/generated/default').glob('*recomp.*.cpp'):

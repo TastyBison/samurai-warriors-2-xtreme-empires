@@ -4,15 +4,19 @@
 #include <rex/system/kernel_state.h>
 #include <rex/system/xmemory.h>
 #include <cstring>
+#include <rex/cvar.h>
+
+REXCVAR_DEFINE_BOOL(sw2e_xl_test_all_six,false,"SM2/XL",
+                    "Expose all six XL officers for the isolated combat test");
 
 namespace sw2e::hooks {bool GuestRangeIsCommitted(uint8_t*,uint32_t,size_t,bool);}
 namespace {
 thread_local bool all_officers{};
 constexpr uint32_t kCategory=2; // Native English G-I name bucket: Gracia.
 }
-// Add to the final named-character bucket, not the415-entry source list.
-// This admits Gracia even with all400 stock and15 custom officers available.
-// A named bucket can contain at most400 stock names plus Gracia (401<415).
+// Add to final named-character buckets, not the415-entry source list.
+// Extra officers coexist with all400 stock and15 custom officers. Test-only
+// entries retain native identity/unlock data and respect deployment exclusions.
 void sw2e_gracia_selection_bucket(PPCRegister& state) {
   if(!all_officers || !sw2e::officers::ExtraRecord()) return;
   auto* base=REX_KERNEL_MEMORY()->virtual_membase();
@@ -20,12 +24,14 @@ void sw2e_gracia_selection_bucket(PPCRegister& state) {
   if(!sw2e::hooks::GuestRangeIsCommitted(base,s,25072,true)) return;
   const uint32_t excluded=REX_LOAD_U32(s+23404);
   if(excluded>415) return;
-  for(uint32_t officer:{416u,417u}) {
-    if(!sw2e::officers::ExtraRecord(officer)) continue;
+  for(uint32_t officer:{416u,417u,92u,93u}) {
+    const bool test_officer=officer==92 || officer==93;
+    if(test_officer ? !REXCVAR_GET(sw2e_xl_test_all_six) : !sw2e::officers::ExtraRecord(officer)) continue;
+    const uint32_t category=test_officer?6:kCategory; // Sasaki/Shibata: S-T-U.
     bool skip=false;
     for(uint32_t i=0;i<excluded;++i) skip|=REX_LOAD_U32(s+21744+i*4)==officer;
-    const uint32_t count_address=s+108+kCategory*4;
-    const uint32_t table=s+152+kCategory*415*4;
+    const uint32_t count_address=s+108+category*4;
+    const uint32_t table=s+152+category*415*4;
     const uint32_t count=REX_LOAD_U32(count_address);
     if(count>=415) continue;
     for(uint32_t i=0;i<count;++i) skip|=REX_LOAD_U32(table+i*4)==officer;
@@ -34,7 +40,8 @@ void sw2e_gracia_selection_bucket(PPCRegister& state) {
   }
 }
 void sw2e_gracia_named_class(PPCCRRegister& condition,PPCRegister& officer) {
-  if(sw2e::officers::ExtraRecord(officer.u32)) {
+  if(sw2e::officers::ExtraRecord(officer.u32) ||
+     (REXCVAR_GET(sw2e_xl_test_all_six) && (officer.u32==92 || officer.u32==93))) {
     condition.lt=true;condition.eq=false;condition.gt=false;
   }
 }

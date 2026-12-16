@@ -1161,3 +1161,27 @@ Installed both normal empires-xl and independent empires-xl-level20-test:
 EXE SHA256 b6e79c4656c666a7d31d074efc361473cf13e2af68d683da159addb255e927cb.
 Profiles and extra-officer sidecars hashed unchanged. Rollback files/manifests:
 captures/2026-12-14/gracia-orbit-voice/packages-before. No game launched.
+
+## 2026-12-16: isolated Level 20 roster override
+
+User confirmed Kojiro and Katsuie are absent from Select Officer despite their
+test profile having level 20 progression and unlock flags. They must remain
+normally locked in the regular build; only the other four start unlocked.
+
+Add default-false sw2e_xl_test_all_six. With this switch, the existing final
+named-bucket hook also admits officers92/93 in S-T-U, respecting exclusions,
+duplicates and415-entry capacity. Named classification accepts them for that
+test path. Native profile unlock getters are unchanged. Enable the switch only
+in Play Empires - XL Level 20 Test.cmd. No save flags are rewritten.
+
+Production-adapter/native-builder regression reproduces an absent source roster,
+then checks both additions, repeated builds, explicit exclusion, unchanged stock
+unlock getters and disabled behavior. Existing slot/accessor/deployment/save
+regressions pass, and the release build succeeds.
+
+Installed only empires-xl-level20-test. EXE SHA256:
+4e48f6554dbb38b54762983f1fe0f69615ad5f0aa7aafacdb50f34340ca6f608.
+Regular empires-xl executable, launcher and saves verified unchanged; test saves
+also unchanged. Rollback: captures/2026-12-16/xl-test-roster/before.
+No game launched; live menu confirmation remains pending. This update does not
+change the still-investigated three-bar effects or True Musou cut-ins.
