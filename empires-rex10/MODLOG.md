@@ -1185,3 +1185,29 @@ Regular empires-xl executable, launcher and saves verified unchanged; test saves
 also unchanged. Rollback: captures/2026-12-16/xl-test-roster/before.
 No game launched; live menu confirmation remains pending. This update does not
 change the still-investigated three-bar effects or True Musou cut-ins.
+
+### Follow-up: roster still absent in the live menu
+
+User's S-T screenshot still omits both officers. Native table82520E10 confirms
+units104/105 belong to category6 and politics352 confirms officers92/93. Latest
+test log12:23 reaches selection builder822D8AC8, but the earlier update did not
+log whether its opt-in switch was active. The test TOML omitted that switch.
+No running game remained at inspection time.
+
+Enable sw2e_xl_test_all_six in the isolated test TOML as well as the launcher.
+Extend the test-only override to native availability accessor821A00B0, so native
+source builder821FF770 admits92/93 before final bucket construction. No profile
+bits are changed; disabled availability remains native. Add four bounded menu
+logs showing active switch, presence of each officer and S-T count.
+
+Regression now executes actual821FF770 and verifies both all-officer and named
+source lists contain92/93, then exercises the existing menu builder, exclusions,
+repeat builds and disabled unlock behavior. This closes the earlier fixture's
+gap: it only exercised the final bucket with an invented empty source list.
+Do not treat the earlier offline pass as proof of the observed live menu.
+
+Build and native regressions pass. Install only Level20 test, EXE SHA256:
+97d2a1dbd0117c7def0814f5449ac0d325cc156b55f88593971a13c57348cc2a.
+Regular executable/launcher/saves and test saves hashed unchanged. Backup:
+captures/2026-12-16/xl-test-roster-v2/before. No game launched; live confirmation
+and the diagnostic switch/presence log are pending the user's next launch.

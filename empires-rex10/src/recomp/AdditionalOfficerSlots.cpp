@@ -16,6 +16,7 @@ REXCVAR_DEFINE_BOOL(sw2e_gracia_slot,false,"SM2/XL",
 
 REXCVAR_DEFINE_BOOL(sw2e_yoshimoto_slot,false,"SM2/XL",
                     "Enable additional XL Yoshimoto alongside Gracia");
+REXCVAR_DECLARE(bool,sw2e_xl_test_all_six);
 
 namespace sw2e::hooks {
 bool GuestRangeIsCommitted(uint8_t* base,uint32_t address,size_t size,bool writable);
@@ -184,7 +185,8 @@ extern "C" REX_FUNC(sub_821A00B0) {
   //821FF770 builds the selectable stock list only for officers whose profile
   //availability bit this accessor returns. Gracia requires no profile unlock.
   //Never address its native400-bit array with the additional officer ID.
-  if(sw2e::officers::ExtraRecord(ctx.r3.u32)) {
+  if(sw2e::officers::ExtraRecord(ctx.r3.u32) ||
+     (REXCVAR_GET(sw2e_xl_test_all_six) && (ctx.r3.u32==92 || ctx.r3.u32==93))) {
     ctx.r3.u64=1;return;
   }
   __imp__sub_821A00B0(ctx,base);

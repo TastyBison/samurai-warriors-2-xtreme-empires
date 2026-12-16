@@ -4,8 +4,8 @@ import json, shutil
 from install_xl_coverage import ROOT, EXE, sha, stopped
 from install_gracia_orbit_voice import saves
 
-CAPTURE = ROOT/'empires-rex10/captures/2026-12-16/xl-test-roster'
-PREVIOUS = 'b6e79c4656c666a7d31d074efc361473cf13e2af68d683da159addb255e927cb'
+CAPTURE = ROOT/'empires-rex10/captures/2026-12-16/xl-test-roster-v2'
+PREVIOUS = '4e48f6554dbb38b54762983f1fe0f69615ad5f0aa7aafacdb50f34340ca6f608'
 FLAG = '--sw2e_xl_test_all_six=true'
 
 
@@ -19,12 +19,12 @@ def install():
     backup = CAPTURE/'before'
     assert not backup.exists(), 'Preserve the existing rollback backup.'
     assert sha(target) == PREVIOUS
-    assert FLAG not in launcher.read_text()
     before_saves = saves(package)
     normal_before = dict(executable=sha(normal/'runtime'/EXE), saves=saves(normal),
                          launcher=sha(ROOT/'Play-Empires.cmd'))
     backup.mkdir(parents=True)
-    relatives = [Path('runtime')/EXE, Path('test-manifest.json'),
+    config = Path('runtime/samurai_warriors_2_empires.toml')
+    relatives = [Path('runtime')/EXE, config, Path('test-manifest.json'),
                  Path('build-manifest.json'), Path('README.txt')]
     for relative in relatives:
         original = package/relative
@@ -42,8 +42,13 @@ def install():
     temporary.replace(target)
     # The normal launcher never receives this switch; the compiled default is false.
     text = launcher.read_text()
-    text = text.replace('--sw2e_xl_roster=true', '--sw2e_xl_roster=true '+FLAG, 1)
+    if FLAG not in text:
+        text = text.replace('--sw2e_xl_roster=true', '--sw2e_xl_roster=true '+FLAG, 1)
     launcher.write_text(text)
+    text = (package/config).read_text()
+    assert 'sw2e_xl_test_all_six' not in text
+    text = 'sw2e_xl_test_all_six = true\n'+text
+    (package/config).write_text(text)
     for name in ('test-manifest.json', 'build-manifest.json'):
         path = package/name
         if not path.exists():
@@ -53,14 +58,17 @@ def install():
             if entry['path'] == f'runtime/{EXE}':
                 entry.update(bytes=target.stat().st_size, sha256=new_hash)
         manifest['test_only_roster_override'] = dict(enabled=True, officers=[92, 93],
-            flag=FLAG, native_unlock_checks_unchanged=True)
+            flag=FLAG, regular_unlock_checks_unchanged=True,
+            test_native_availability_override=True)
         manifest['source_executable_sha256'] = new_hash
         manifest['game_launched'] = False
         path.write_text(json.dumps(manifest, indent=2)+'\n', encoding='utf-8')
     with (package/'README.txt').open('a', encoding='utf-8') as f:
         f.write('\n16 December: Level 20 test launcher now includes Kojiro and Katsuie\n'
                 'in Select Officer with an explicit test-only roster override.\n'
-                'Native unlock checks, profiles and the regular build are unchanged.\n'
+                'Test native availability now also admits both officers. The test\n'
+                'config enables the override independently of the launcher.\n'
+                'Profiles and regular-build unlock behavior are unchanged.\n'
                 'Native selection regression passed; live menu check pending.\n')
     assert saves(package) == before_saves
     assert dict(executable=sha(normal/'runtime'/EXE), saves=saves(normal),

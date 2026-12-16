@@ -27,6 +27,7 @@ PREFIX=r'''
 #include "recomp/AdditionalOfficerSlots.h"
 #define REX_PLATFORM_WIN32 1
 #define REXCVAR_DEFINE_BOOL(name,...) bool name=false
+#define REXCVAR_DECLARE(type,name) extern type name
 #define REXCVAR_GET(name) name
 #define REXLOG_WARN(...) ((void)0)
 #define REXLOG_ERROR(...) ((void)0)
@@ -88,6 +89,9 @@ void sub_8221FE48(PPCContext&c,uint8_t*){c.r3.u64=selection_state-11376;}
 void sub_822C8918(PPCContext&,uint8_t*){} // Sorting order is independent of capacity/identity.
 void __savegprlr_25(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=25;i<32;++i)put64(b,c.r1.u32-8*(33-i),r[i].u64);put32(b,c.r1.u32-8,c.r12.u32);}
 void __restgprlr_25(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=25;i<32;++i)r[i].u64=get64(b,c.r1.u32-8*(33-i));c.lr=get32(b,c.r1.u32-8);}
+void __savegprlr_29(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=29;i<32;++i)put64(b,c.r1.u32-8*(33-i),r[i].u64);put32(b,c.r1.u32-8,c.r12.u32);}
+void __restgprlr_29(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=29;i<32;++i)r[i].u64=get64(b,c.r1.u32-8*(33-i));c.lr=get32(b,c.r1.u32-8);}
+void sub_821AD5D8(PPCContext&c,uint8_t*){c.r3.u64=0;}
 void __imp__sub_822CED40(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=9;}
 void __imp__sub_821A7A98(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=0x701;}
 void __imp__sub_821A78A0(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=0x702;}
@@ -167,6 +171,11 @@ int main(){
  put32(base,s+20072,0); // Reproduce their absence from the native source roster.
  select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==0);
  sw2e_xl_test_all_six=true;
+ {auto source=context(0);sub_821FF770(source,base);
+  assert(get32(base,s+20072)==3);
+  assert(get32(base,s+18412)==3 && get32(base,s+18416)==92 && get32(base,s+18420)==93);
+  assert(get32(base,s+21740)==2 && get32(base,s+20080)==92 && get32(base,s+20084)==93);
+ }
  select=context(0);sub_822D8AC8(select,base);
  assert(get32(base,test_count)==2 && get32(base,test_group)==92 && get32(base,test_group+4)==93);
  select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==2);
@@ -178,12 +187,13 @@ int main(){
    PPCRegister officer{};officer.u32=id;PPCCRRegister condition{};
    condition.compare<uint32_t>(id,0,XER{});sw2e_gracia_named_class(condition,officer);
    assert(condition.lt && !condition.eq && !condition.gt && officer.u32==id);
-   auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==0);
+   auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==1);
  }
  sw2e_xl_test_all_six=false;
+ for(uint32_t id:{92u,93u}) {auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==0);}
  select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==0);
  put32(base,s+20072,415);
- std::cout<<"PASS: test-only Kojiro/Katsuie roster insertion, exclusion, repeat safety and unchanged native unlock getters; disabled regular roster preserved.\n";
+ std::cout<<"PASS: real unlocked-source builder admits Kojiro/Katsuie in test mode; bucket insertion, exclusion and repeat safety pass; regular unlock behavior preserved.\n";
  // Real battle slot conversion for both first and second positions, not a stub.
  constexpr uint32_t roster=0x82900ca8,unitbase_pointer=0x827a6b80,unitbase_table=0x80000;
  put32(base,unitbase_pointer,unitbase_table);
@@ -309,7 +319,7 @@ def build():
     selection=selection.replace('#include "recomp/CampaignBattleEligibility.inc"','')
     production+='\n'+selection[selection.index('REXCVAR_DEFINE_BOOL'):]
     native=[]
-    wanted={'821618D8','82162488','82163298','82163340','82162870','82162350','822D8AC8','8233A060','82331B38','82331B90','821678C0','82167BE0','82167928','82167C50'}
+    wanted={'821FF770','821618D8','82162488','82163298','82163340','82162870','82162350','822D8AC8','8233A060','82331B38','82331B90','821678C0','82167BE0','82167928','82167C50'}
     for path in (ROOT/'empires-rex10/generated/default').glob('*recomp.*.cpp'):
         for fn in re.finditer(r'DEFINE_REX_FUNC\(sub_([0-9A-F]+)\) \{(.*?)(?=\nDEFINE_REX_FUNC|\Z)',path.read_text(),re.S):
             if fn[1] not in wanted:continue

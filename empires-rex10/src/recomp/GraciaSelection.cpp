@@ -51,6 +51,21 @@ extern "C" REX_FUNC(sub_822D8AC8) {
     REXLOG_WARN("SM2 Gracia selection builder: mode={} selected={}",ctx.r3.u32,ctx.r4.u32);
   const bool previous=all_officers;all_officers=true;
   __imp__sub_822D8AC8(ctx,base);all_officers=previous;
+  static uint32_t test_traces{};
+  if(test_traces++<4) {
+    PPCContext probe=ctx;sub_8221FE48(probe,base);
+    const uint32_t s=probe.r3.u32+11376;
+    if(sw2e::hooks::GuestRangeIsCommitted(base,s,25072,false)) {
+      uint32_t present=0;
+      const uint32_t count=REX_LOAD_U32(s+108+6*4);
+      for(uint32_t i=0;i<count && i<415;++i) {
+        const uint32_t id=REX_LOAD_U32(s+152+6*415*4+i*4);
+        if(id==92)present|=1;if(id==93)present|=2;
+      }
+      REXLOG_WARN("SM2 XL test roster: enabled={} Kojiro={} Katsuie={} ST-count={}",
+                  REXCVAR_GET(sw2e_xl_test_all_six),bool(present&1),bool(present&2),count);
+    }
+  }
 }
 extern "C" REX_FUNC(sub_822CED40) {
   if(ctx.r3.u32==595 && sw2e::officers::ExtraRecord()) {ctx.r3.u64=kCategory;return;}
