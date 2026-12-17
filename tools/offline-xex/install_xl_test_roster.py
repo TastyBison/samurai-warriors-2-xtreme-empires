@@ -57,7 +57,7 @@ def install():
         for entry in manifest.get('files', []):
             if entry['path'] == f'runtime/{EXE}':
                 entry.update(bytes=target.stat().st_size, sha256=new_hash)
-        manifest['test_only_roster_override'] = dict(enabled=True, officers=[92, 93],
+        manifest['test_only_roster_override'] = dict(enabled=True, officers=[26, 27],
             flag=FLAG, regular_unlock_checks_unchanged=True,
             test_native_availability_override=True)
         manifest['source_executable_sha256'] = new_hash

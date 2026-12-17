@@ -53,7 +53,7 @@ def create():
     archive=Archive('empires');politics=archive.get(352)
     exp=struct.unpack_from('>I',archive.rdata,0x8202A1A8-archive.rbase+19*4)[0]
     assert exp==95000
-    names={221:'Toshiie Maeda',169:'Motochika Chosokabe',104:'Kojiro Sasaki',105:'Katsuie Shibata'}
+    names={221:'Toshiie Maeda',169:'Motochika Chosokabe',35:'Kojiro Sasaki',36:'Katsuie Shibata'}
     characters=[]
     for unit,name in names.items():
         matches=[i for i in range(415) if struct.unpack_from('>H',politics,3500+i*156)[0]==unit]

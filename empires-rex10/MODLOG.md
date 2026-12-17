@@ -1211,3 +1211,46 @@ Build and native regressions pass. Install only Level20 test, EXE SHA256:
 Regular executable/launcher/saves and test saves hashed unchanged. Backup:
 captures/2026-12-16/xl-test-roster-v2/before. No game launched; live confirmation
 and the diagnostic switch/presence log are pending the user's next launch.
+
+## 2026-12-17: correct officer/unit identities, not moveset IDs
+
+The user's bottom-of-list screenshot disproves the prior scrolling explanation:
+it shows generic Sadatsugu Tsutsui at level20, not Kojiro. The diagnostic reported
+IDs92/93 as Kojiro/Katsuie without checking their actual units. Both the initial
+test-save generator and the later force-list fixes inherited the same mistake:
+motions104/105 were treated as units104/105, then mapped to officers92/93.
+Offline fixtures had copied these invented identity assumptions and therefore
+passed while proving the wrong characters. Earlier claims of readiness were
+incorrect.
+
+Real entry66 has a FOUR-byte count header followed by44-byte unit records.
+At4+35*44, body26/motion104 and name keys48/49 identify Kojiro. Unit36 has
+body27/motion105 and keys50/51 for Katsuie. Politics352 records at3500+id*156
+map officer26->unit35 and officer27->unit36. Units104/105 are generic bodies28/29
+with motions92/63. Keep these domains separate.
+
+Correct test source availability, final S-T insertion and bounded diagnostic to
+officers26/27. Fix future level20 generation to units35/36. Correct the same unit
+mistake in private weapon lookup. General-only classifier consumes OFFICER IDs:
+use26,27,157,209,416,417, not unit/motion IDs. Asset-preparation report metadata
+uses units35/36 too. Normal unlock behavior remains native when test switch is
+false. Imported attack/effect motion IDs104/105 are correct and unchanged.
+
+Regression now independently reads actual native unit/politics assets and checks
+officer->unit->body/motion before compiling. Native fixture uses actual26->35 and
+27->36 identities. Selection/source, exclusion, repeat and disabled tests pass.
+1070 custom/named weapon cases pass, including generic104/105 rejection. Campaign
+native suite passes correct six general-only IDs plus unrelated generic IDs.
+Updated that old fixture's helper reuse and portrait dependency/index assertions
+to its current four-character strategy atlas. Release build passes.
+
+Only isolated Level20 package installed, EXE SHA256:
+9607bc0485341199398df8085446b3e5da789891179bd1a0054be7451cca4d53.
+Repair script backs up current test save then restores only wrongly test-added
+92/93 fields from the untouched original-save.dat, and applies95000EXP, normal
+level20 stat ceilings and max skills to26/27, including the three snapshots.
+Every changed byte is confined to audited progression/unlock fields; unrelated
+save files/sidecars and regular package executable/launcher/saves hash unchanged.
+Backup/report: captures/2026-12-17/xl-officer-identities. No game launched.
+Visible menu/battle confirmation remains pending user launch. This does not fix
+the separate three-bar effect/cut-in issues.

@@ -24,8 +24,8 @@ void sw2e_gracia_selection_bucket(PPCRegister& state) {
   if(!sw2e::hooks::GuestRangeIsCommitted(base,s,25072,true)) return;
   const uint32_t excluded=REX_LOAD_U32(s+23404);
   if(excluded>415) return;
-  for(uint32_t officer:{416u,417u,92u,93u}) {
-    const bool test_officer=officer==92 || officer==93;
+  for(uint32_t officer:{416u,417u,26u,27u}) {
+    const bool test_officer=officer==26 || officer==27;
     if(test_officer ? !REXCVAR_GET(sw2e_xl_test_all_six) : !sw2e::officers::ExtraRecord(officer)) continue;
     const uint32_t category=test_officer?6:kCategory; // Sasaki/Shibata: S-T-U.
     bool skip=false;
@@ -41,7 +41,7 @@ void sw2e_gracia_selection_bucket(PPCRegister& state) {
 }
 void sw2e_gracia_named_class(PPCCRRegister& condition,PPCRegister& officer) {
   if(sw2e::officers::ExtraRecord(officer.u32) ||
-     (REXCVAR_GET(sw2e_xl_test_all_six) && (officer.u32==92 || officer.u32==93))) {
+     (REXCVAR_GET(sw2e_xl_test_all_six) && (officer.u32==26 || officer.u32==27))) {
     condition.lt=true;condition.eq=false;condition.gt=false;
   }
 }
@@ -60,7 +60,7 @@ extern "C" REX_FUNC(sub_822D8AC8) {
       const uint32_t count=REX_LOAD_U32(s+108+6*4);
       for(uint32_t i=0;i<count && i<415;++i) {
         const uint32_t id=REX_LOAD_U32(s+152+6*415*4+i*4);
-        if(id==92)present|=1;if(id==93)present|=2;
+        if(id==26)present|=1;if(id==27)present|=2;
       }
       REXLOG_WARN("SM2 XL test roster: enabled={} Kojiro={} Katsuie={} ST-count={}",
                   REXCVAR_GET(sw2e_xl_test_all_six),bool(present&1),bool(present&2),count);

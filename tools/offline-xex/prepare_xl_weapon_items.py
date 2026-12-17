@@ -12,7 +12,7 @@ names_base = 0x88028538 - xl.rbase
 attack_base = 0x8800EA14 - xl.rbase
 fourth_base = 0x8800F56A - xl.rbase
 characters = [('toshiie', 221, 26, 141), ('motochika', 169, 27, 145),
-              ('kojiro', 104, 30, 133), ('katsuie', 105, 31, 137)]
+              ('kojiro', 35, 30, 133), ('katsuie', 36, 31, 137)]
 textures, report = [], []
 # Fixed-size descriptor: source ID, native template, base attack, then20-byte
 # native inventory record, then64 bytes of exact source name (zero padded).

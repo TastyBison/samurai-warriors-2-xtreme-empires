@@ -92,7 +92,7 @@ void __restgprlr_25(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=25;i<32;
 void __savegprlr_29(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=29;i<32;++i)put64(b,c.r1.u32-8*(33-i),r[i].u64);put32(b,c.r1.u32-8,c.r12.u32);}
 void __restgprlr_29(PPCContext&c,uint8_t*b){auto*r=&c.r0;for(unsigned i=29;i<32;++i)r[i].u64=get64(b,c.r1.u32-8*(33-i));c.lr=get32(b,c.r1.u32-8);}
 void sub_821AD5D8(PPCContext&c,uint8_t*){c.r3.u64=0;}
-void __imp__sub_822CED40(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=9;}
+void __imp__sub_822CED40(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=(c.r3.u32==35||c.r3.u32==36)?6:9;}
 void __imp__sub_821A7A98(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=0x701;}
 void __imp__sub_821A78A0(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=0x702;}
 void __imp__sub_821A79C8(PPCContext&c,uint8_t*){++native_calls;c.r3.u64=0x703;}
@@ -171,27 +171,31 @@ int main(){
  put32(base,s+20072,0); // Reproduce their absence from the native source roster.
  select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==0);
  sw2e_xl_test_all_six=true;
+ put16(base,native_pool+26*156,35);put16(base,native_pool+27*156,36);
+ assert(run(sub_821618D8,26)==35 && run(sub_821618D8,27)==36);
  {auto source=context(0);sub_821FF770(source,base);
   assert(get32(base,s+20072)==3);
-  assert(get32(base,s+18412)==3 && get32(base,s+18416)==92 && get32(base,s+18420)==93);
-  assert(get32(base,s+21740)==2 && get32(base,s+20080)==92 && get32(base,s+20084)==93);
+  assert(get32(base,s+18412)==3 && get32(base,s+18416)==26 && get32(base,s+18420)==27);
+  assert(get32(base,s+21740)==0); // Native alternate roster deliberately omits unique officers0..27.
  }
  select=context(0);sub_822D8AC8(select,base);
- assert(get32(base,test_count)==2 && get32(base,test_group)==92 && get32(base,test_group+4)==93);
+ assert(get32(base,test_count)==2 && get32(base,test_group)==26 && get32(base,test_group+4)==27);
  select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==2);
- put32(base,s+23404,1);put32(base,s+21744,92);
+ put32(base,s+23404,1);put32(base,s+21744,26);
  select=context(0);sub_822D8AC8(select,base);
- assert(get32(base,test_count)==1 && get32(base,test_group)==93);
+ assert(get32(base,test_count)==1 && get32(base,test_group)==27);
  put32(base,s+23404,0);
- for(uint32_t id:{92u,93u}) {
+ for(uint32_t id:{26u,27u}) {
    PPCRegister officer{};officer.u32=id;PPCCRRegister condition{};
    condition.compare<uint32_t>(id,0,XER{});sw2e_gracia_named_class(condition,officer);
    assert(condition.lt && !condition.eq && !condition.gt && officer.u32==id);
    auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==1);
  }
  sw2e_xl_test_all_six=false;
- for(uint32_t id:{92u,93u}) {auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==0);}
+ for(uint32_t id:{26u,27u}) {auto unlock=context(id);sub_821A00B0(unlock,base);assert(unlock.r3.u32==0);}
+ {auto source=context(0);sub_821FF770(source,base);}
  select=context(0);sub_822D8AC8(select,base);assert(get32(base,test_count)==0);
+ put16(base,native_pool+26*156,126);put16(base,native_pool+27*156,127);
  put32(base,s+20072,415);
  std::cout<<"PASS: real unlocked-source builder admits Kojiro/Katsuie in test mode; bucket insertion, exclusion and repeat safety pass; regular unlock behavior preserved.\n";
  // Real battle slot conversion for both first and second positions, not a stub.
@@ -304,6 +308,15 @@ int main(){
 
 
 def build():
+    # Derive identity from actual native assets, independently of fixture IDs.
+    import struct
+    from xl_roster_inventory import Archive
+    archive=Archive('empires');units=archive.get(66);politics=archive.get(352)
+    assert len(units)==4+struct.unpack_from('>I',units)[0]*44
+    for officer,unit,body,motion in ((26,35,26,104),(27,36,27,105)):
+        assert struct.unpack_from('>H',politics,3500+officer*156)[0]==unit
+        assert units[4+unit*44+6:4+unit*44+8]==bytes((body,motion))
+    print('PASS: actual native identities: officers26/27 -> units35/36 -> bodies26/27 -> motions104/105.')
     audit=json.loads((AUDIT/'accessor-hook-audit.json').read_text())
     hooks=audit['guards']+audit['secondary_guards']
     deployment=json.loads((AUDIT/'deployment-hook-audit.json').read_text())

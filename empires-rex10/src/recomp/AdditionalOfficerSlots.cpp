@@ -186,7 +186,7 @@ extern "C" REX_FUNC(sub_821A00B0) {
   //availability bit this accessor returns. Gracia requires no profile unlock.
   //Never address its native400-bit array with the additional officer ID.
   if(sw2e::officers::ExtraRecord(ctx.r3.u32) ||
-     (REXCVAR_GET(sw2e_xl_test_all_six) && (ctx.r3.u32==92 || ctx.r3.u32==93))) {
+     (REXCVAR_GET(sw2e_xl_test_all_six) && (ctx.r3.u32==26 || ctx.r3.u32==27))) {
     ctx.r3.u64=1;return;
   }
   __imp__sub_821A00B0(ctx,base);

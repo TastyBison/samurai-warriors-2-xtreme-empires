@@ -13,6 +13,7 @@ stubs=r'''
 namespace sw2e::xl {bool Extended(){return sw2e::officers::GraciaEnabled();}}
 bool strategy_identity_probe{};
 uint32_t sw2e_strategy_extra_officer(uint32_t unit,unsigned side){return strategy_identity_probe&&side<2&&unit>=595&&unit<=596?416+unit-595:415;}
+int sw2e_strategy_xl_character(uint32_t unit,unsigned side){auto id=sw2e_strategy_extra_officer(unit,side);return id==416?2:id==417?3:-1;}
 void __imp__sub_822A3248(PPCContext&,uint8_t*){}
 void __imp__sub_822A2108(PPCContext&,uint8_t*){}
 void __imp__sub_8222B8B8(PPCContext&,uint8_t*);
@@ -112,6 +113,7 @@ void sub_822CF618(PPCContext&c,uint8_t*){c.r3.u64=0;}
 void sub_822A2FC0(PPCContext&c,uint8_t*){portrait_atlas=c.r3.u32;portrait_tile=c.r4.u32;portrait_x=c.r5.u32;portrait_y=c.r6.u32;}
 '''
 for start in [17,21,22,23,24,26,27,28,29,30]:
+ if f'void __savegprlr_{start}(' in prefix:continue
  stubs+=f'''void __savegprlr_{start}(PPCContext&c,uint8_t*b){{auto*r=&c.r0;for(unsigned i={start};i<32;++i)put64(b,c.r1.u32-8*(33-i),r[i].u64);put32(b,c.r1.u32-8,c.r12.u32);}}
 void __restgprlr_{start}(PPCContext&c,uint8_t*b){{auto*r=&c.r0;for(unsigned i={start};i<32;++i)r[i].u64=get64(b,c.r1.u32-8*(33-i));c.lr=get32(b,c.r1.u32-8);}}
 '''
@@ -343,7 +345,8 @@ int main(){SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);auto*base=
  std::memcpy(base+native_pool,saved_stock.data(),saved_stock.size());
  for(unsigned id:{416u,417u}) {auto p=ExtraRecord(id);base[p+80]=2;base[p+81]=0;base[p+82]=25;base[p+83]=25;}
  // All six are classified as general-only and cannot be assigned lieutenant.
- for(unsigned id:{104u,105u,169u,221u,416u,417u}) {
+ for(unsigned id:{92u,93u,104u,105u,169u,221u})assert(!sw2e_xl_general_only(id));
+ for(unsigned id:{26u,27u,157u,209u,416u,417u}) {
    auto ptr=id<415?native_pool+id*156:ExtraRecord(id);
    base[ptr+81]=2;
    PPCRegister r{};r.u64=id;PPCCRRegister cc{true,false,false};
@@ -483,8 +486,8 @@ int main(){SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);auto*base=
   sw2e_xl_strategy_portrait(atlas,first,second,speaker,which);
   const bool changed=actual&&(unit==595||unit==596);
   assert(atlas.u32==(changed?StrategyPortraits():0xdef));
-  assert(first.u32==(changed?(unit==595?0:1):3));
-  assert(second.u32==(changed?(unit==595?0:1):7));
+  assert(first.u32==(changed?(unit==595?2:3):3));
+  assert(second.u32==(changed?(unit==595?2:3):7));
  }
  strategy_identity_probe=false;
  for(unsigned officer:{4u,415u,416u,417u}) {
@@ -506,7 +509,7 @@ int main(){SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);auto*base=
  }
  GUARD_MATRIX
  sw2e_gracia_slot=false;
- for(unsigned id:{104u,105u,169u,221u,416u,417u}){PPCRegister r{};r.u64=id;PPCCRRegister cc{false,false,true};sw2e_xl_general_class(cc,r);assert(!cc.lt&&cc.gt);}
+ for(unsigned id:{26u,27u,157u,209u,416u,417u}){PPCRegister r{};r.u64=id;PPCCRRegister cc{false,false,true};sw2e_xl_general_class(cc,r);assert(!cc.lt&&cc.gt);}
  for(unsigned id:{414u,415u,416u,417u,418u}){PPCRegister r{};r.u64=id;sw2e_extra_battle_cursor(r);assert(r.u32==id);PPCCRRegister cc{false,false,true};sw2e_extra_battle_continue(cc,r);assert(!cc.lt&&cc.gt);}
  c=context(417);sub_8219EDE0(c,base);c=context(0);sub_8219D9C8(c,base);assert(c.r3.u32==417); // Existing value unchanged on rejection.
  c=context(0);sub_82169330(c,base);assert(c.r3.u32==0);
@@ -523,4 +526,5 @@ for name in ['gracia','yoshimoto']:
  shutil.copy2(ROOT/f'empires-gracia-test/runtime/mods/{name}/default-officer.bin',target/'default-officer.bin')
 target=OUT/'mods/xl-roster';target.mkdir(parents=True,exist_ok=True)
 for name in ['portraits.tl','portrait-plate-ids.bin','strategy-portraits.tl']:shutil.copy2(ROOT/f'empires-gracia-test/runtime/mods/xl-roster/{name}',target/name)
+shutil.copy2(ROOT/'empires-xl/runtime/mods/xl-roster/strategy-portraits-xl.tl',target/'strategy-portraits-xl.tl')
 print(OUT/'campaign-menu-regression.cpp')

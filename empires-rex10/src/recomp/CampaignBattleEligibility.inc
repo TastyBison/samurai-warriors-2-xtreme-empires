@@ -14,7 +14,7 @@ void sw2e_extra_battle_continue(PPCCRRegister& condition,PPCRegister& officer) {
 bool sw2e_xl_general_only(uint32_t officer) {
   if(!sw2e::xl::Extended()) return false;
   switch(officer) {
-    case 104:case 105:case 169:case 221:case 416:case 417:return true;
+    case 26:case 27:case 157:case 209:case 416:case 417:return true;
     default:return false;
   }
 }

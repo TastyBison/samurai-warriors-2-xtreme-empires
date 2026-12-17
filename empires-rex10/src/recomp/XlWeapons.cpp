@@ -11,7 +11,7 @@ namespace {
 constexpr uint32_t first=160;
 uint32_t Count(){return sw2e::officers::YoshimotoEnabled()?24:sw2e::officers::GraciaEnabled()?20:16;}
 uint32_t Characters(){return Count()/4;}
-constexpr std::array<uint32_t,6> item_officers{221,169,104,105,595,596},categories{0,2,0,0,2,0};
+constexpr std::array<uint32_t,6> item_officers{221,169,35,36,595,596},categories{0,2,0,0,2,0};
 thread_local bool probe_active=false;
 thread_local uint32_t preload_texture=0;
 bool Private(uint32_t id) {return id>=first && id<first+Count() && sw2e::xl::Extended();}

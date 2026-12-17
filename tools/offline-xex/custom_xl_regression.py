@@ -49,8 +49,10 @@ source=(SRC/'NewOfficerWeapons.cpp').read_text()
 source=re.sub(r'^#include "[^\"]+"\n|^#include <rex/[^>]+>\n','',source,flags=re.M)
 actor=(SRC/'XlExtended.cpp').read_text().split('void PrepareActor(',1)[1].split('void ProbeAssets(',1)[0]
 source+='\nnamespace sw2e::xl{void PrepareActor('+actor+'}\n'
-inventory=(SRC/'XlWeapons.cpp').read_text().split('int Character(',1)[1].split('void Unlock(',1)[0]
-source+='\nnamespace inventory_test{constexpr std::array<uint32_t,6>item_officers{221,169,104,105,595,596};unsigned Characters(){return 6;}int Character('+inventory+'}\n'
+weapon_source=(SRC/'XlWeapons.cpp').read_text()
+inventory=weapon_source.split('int Character(',1)[1].split('void Unlock(',1)[0]
+identity=re.search(r'constexpr std::array<uint32_t,6> item_officers\{[^}]+\}',weapon_source)[0]+';'
+source+='\nnamespace inventory_test{'+identity+'unsigned Characters(){return 6;}int Character('+inventory+'}\n'
 move=(SRC/'XlMoveList.cpp').read_text().split('namespace sw2e::xl {',1)[0]
 source+=re.sub(r'^#include "[^\"]+"\n','',move,flags=re.M)
 e=Archive('empires')
@@ -98,6 +100,8 @@ for(unsigned flags=0;flags<8;++flags){extended=flags&1;gracia=flags&2;yoshimoto=
  for(auto style:sw2e::edit::kXlStyles){bool available=extended&&(style.motion!=114||gracia)&&(style.motion!=115||(gracia&&yoshimoto));assert(sw2e::edit::XlAvailable(style.motion)==available);++cases;}
 }
 extended=true;gracia=yoshimoto=true;
+{PPCContext named{};assert(inventory_test::Character(named,b,35)==2);assert(inventory_test::Character(named,b,36)==3);
+ assert(inventory_test::Character(named,b,104)==-1 && inventory_test::Character(named,b,105)==-1);}
 b[0x20000+590*44+6]=61;b[0x20000+590*44+7]=112;assert(sw2e::edit::CustomMotion(590,b)==112);
 b[0x20000+590*44+6]=66;assert(sw2e::edit::CustomMotion(590,b)==UINT32_MAX);
 assert(sw2e::edit::CustomMotion(419,b)==UINT32_MAX&&sw2e::edit::CustomMotion(435,b)==UINT32_MAX);
