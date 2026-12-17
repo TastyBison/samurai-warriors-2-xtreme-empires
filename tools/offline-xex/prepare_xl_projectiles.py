@@ -23,7 +23,9 @@ def attack_ids(data):
 
 def convert_record(record):
     assert len(record) == 84
-    result = record[:24] + record[25:26] + record[32:35] + record[36:44] + record[48:60]
+    element=struct.unpack_from('>H',record,28)[0]
+    assert element<=255
+    result = record[:24] + record[25:26] + bytes([element]) + record[33:35] + record[36:44] + record[48:60]
     result += bytes(record[i] for i in TAIL)
     assert len(result) == 72
     assert result[48:52] == record[60:64]

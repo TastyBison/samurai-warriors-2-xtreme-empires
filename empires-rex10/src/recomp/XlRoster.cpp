@@ -141,6 +141,35 @@ void DetonateOrbs(PPCContext& ctx, uint8_t* base, uint32_t actor,
 }
 }  // namespace
 
+extern "C" REX_FUNC(sub_82155808) {
+  const uint32_t actor=ctx.r3.u32;
+  const uint32_t motion_state=actor?REX_LOAD_U32(actor+980):0;
+  const uint32_t body=actor?REX_LOAD_U32(actor+988):UINT32_MAX;
+  const uint32_t motion=motion_state?REX_LOAD_U8(motion_state+28):UINT32_MAX;
+  if(!REXCVAR_GET(sw2e_xl_roster) ||
+     !((body==26 && motion==104) || (body==27 && motion==105))) {
+    __imp__sub_82155808(ctx,base);return;
+  }
+  // XL8816AFF8..8816B050: named models retain their authored root height.
+  // Empires additionally retargets bodies26/27 as generic NPCs, incorrectly
+  // scaling Katsuie's XL idle root against another character's height.
+  const uint32_t model=REX_LOAD_U32(actor+992);
+  const uint32_t parameters=REX_LOAD_U32(actor+984);
+  const uint32_t control=ctx.r4.u32?REX_LOAD_U32(ctx.r4.u32+48):0;
+  if(!model || !parameters || !control) {__imp__sub_82155808(ctx,base);return;}
+  uint32_t root=REX_LOAD_U32(model+344);
+  if(REX_LOAD_U32(model+372)&0x40000000) {
+    if(const uint32_t alternate=REX_LOAD_U32(model+348))root=alternate;
+  }
+  if(!root) return;
+  const float height=std::bit_cast<float>(REX_LOAD_U32(parameters+128));
+  float y=std::bit_cast<float>(REX_LOAD_U32(root+4));
+  if(REX_LOAD_U32(control+28)&0x40000000)
+    y=(height*0.008512956090271473f)*y; // XL8800CB5C, exact float.
+  if(!(REX_LOAD_U32(control+24)&0x00040020))y=std::max(y,-height);
+  REX_STORE_U32(root+4,std::bit_cast<uint32_t>(y));
+}
+
 extern "C" REX_FUNC(sub_82154E20) {
   sw2e::xl::StopChest(ctx, base, ctx.r3.u32);
   sw2e::xl::StopGraciaEffects(ctx, base, ctx.r3.u32);

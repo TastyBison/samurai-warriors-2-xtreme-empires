@@ -23,7 +23,7 @@ for key,motion,donor in [('kojiro',104,894),('katsuie',105,896),('toshiie',112,8
   old=source[sa+i*60:sa+(i+1)*60];state=struct.unpack_from('>H',old,2)[0]
   if state not in states:continue
   new=main[ma+i*48:ma+(i+1)*48]
-  assert new[:24]==old[:24] and new[25:28]==old[32:35] and new[28:36]==old[36:44] and new[36:]==old[48:]
+  assert new[:24]==old[:24] and new[25]==struct.unpack_from('>H',old,28)[0] and new[26:28]==old[33:35] and new[28:36]==old[36:44] and new[36:]==old[48:]
   source_projectile=struct.unpack_from('>H',old,24)[0]
   assert new[24]==projectile_map.get(source_projectile,source_projectile if source_projectile<255 else 255)
   checked+=1

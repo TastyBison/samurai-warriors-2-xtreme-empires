@@ -1254,3 +1254,59 @@ save files/sidecars and regular package executable/launcher/saves hash unchanged
 Backup/report: captures/2026-12-17/xl-officer-identities. No game launched.
 Visible menu/battle confirmation remains pending user launch. This does not fix
 the separate three-bar effect/cut-in issues.
+
+## 2026-12-17: counterpart kit audit, named root height and element conversion
+
+User reports Kojiro's drain/grab lacks healing, final charge possibly lacks full
+behavior/elements, incorrect three-bar sound despite a plausible visual, and
+Katsuie sunk into the ground even while standing. Requested a full audit of both
+kits. These reports are NOT all resolved by the changes below.
+
+Installed Kojiro/Katsuie main meshes, face animation and player auxiliary PACs
+match the XL donor exactly. Body parameter records differ only at byte155; no
+evidence justifies arbitrary height edits or swapping skeletons. The actual
+root-height adjustment differs: native82155808 retargets bodies26/27 against
+other characters' height records. XL8816AFF8..8816B050 retains authored named
+root translations, applying only flagged normalization and the negative-height
+clamp. Override only body26/motion104 and body27/motion105 with the donor policy.
+Custom bodies/other motions/disabled mode continue through the real native code.
+Exact XL normalization float8800CB5C=0.008512956090271473; clamp minimum is-height,
+disabled by control flags24 mask0x40020. Use alternate model root when flagged.
+Native regression executes both old and new paths in1440 cases, reproducing the
+unwanted named scaling44 times and checking roots, flags, clamps and isolation.
+
+Found a separate field-conversion defect, independently proved with native code:
+XL8813DB80/8813DD90 read uint16 element at attack+28. Empires8212DD80/8212E060
+read uint8 at+25. The importer copied XL byte32 into native25 and discarded the
+widened element. Correct to the low byte atXL29; sound/other bytes33/34 continue
+at native26/27. Same correction applies to84->72-byte projectiles. Native
+common projectile14..19,21,209 now match the converted donor byte-for-byte,
+including intentional fire/lightning and the special element6 projectile209.
+
+All six installed kits audited:1740 control states and840 attack records, with
+all six auxiliary PACs matching donor. Changed ONLY element bytes in installed
+attack/projectile records; animations, damage, sounds, flags and private IDs
+remain unchanged. Corrected attack counts: Kojiro1 (state210 sentinel), Katsuie1
+(state204 fire), Toshiie2, Motochika0, Gracia15, Yoshimoto5. Private projectile
+corrections respectively0,1,1,0,12,12. This does NOT imply Kojiro's reported C9
+element problem is fixed: its serialized element selector already matched XL.
+Runtime activation and grab healing still need investigation/live evidence.
+Independent fresh conversion also matches each entire corrected main PAC byte
+for byte, including all animation bytes/control records, not only attack fields.
+
+Audio audit: common bank2 sample payloads0..76 match XL except sample58, which
+the earlier merge deliberately preserved from Empires. Program58 differs too.
+No proven linkage from Kojiro's three-bar sound to58 yet; do not replace audio
+speculatively or claim a sound fix. The observed failed tertiary component of
+recipe144/source143 is another open runtime effect issue (created=0 in log).
+Wiki reference confirms the health-draining move is the single-target grab/C7;
+asked user whether that grab connects, versus the preceding windmill attack.
+That clarification is pending. No unverified HP transfer was added.
+
+Root-height native test and release build pass. Append-only corrected main PACs
+and private projectile banks installed ONLY in Level20 test, with index/EXE/bank
+backups. Existing archive prefix remains untouched. EXE SHA256:
+40d41aad179b4a7941e53534941a43edc4b7b03e5c78f9ff29a6f63d10a9bd64.
+All saves/sidecars and regular build verified unchanged. Reports/rollback:
+captures/2026-12-17/counterpart-kit. No game launched. Full live kit parity is
+explicitly unconfirmed; drain, final-charge behavior and Musou sound remain open.

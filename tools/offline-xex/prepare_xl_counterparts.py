@@ -43,9 +43,11 @@ def convert_main(data, projectile_map=None):
             target = 255
         else:
             target = projectile
-        # Xbox data is big endian: byte 25 is the low byte of XL's uint16.
-        # Remaining widened/reserved fields occupy bytes 26..31,35,44..47.
-        converted = record[:24] + bytes([target]) + record[32:35] + record[36:44] + record[48:60]
+        # XL8813DB80 reads element as uint16 at28; Empires8212DD80 reads
+        # uint8 at25. XL32 is a different field, NOT the element selector.
+        element=struct.unpack_from('>H',record,28)[0]
+        assert element<=255
+        converted = record[:24] + bytes([target,element]) + record[33:35] + record[36:44] + record[48:60]
         assert len(converted) == 48
         result.extend(converted)
     assert len(result) == attack_start + attacks * 48
@@ -59,7 +61,8 @@ def verify(data, converted, projectile_map=None):
         old = data[attack_start + i * 60:attack_start + (i + 1) * 60]
         new = converted[attack_start + i * 48:attack_start + (i + 1) * 48]
         assert new[:24] == old[:24]
-        assert new[25:28] == old[32:35]
+        assert new[25] == struct.unpack_from('>H',old,28)[0]
+        assert new[26:28] == old[33:35]
         assert new[28:36] == old[36:44]
         assert new[36:] == old[48:]
         source_id = struct.unpack_from('>H', old, 24)[0]
